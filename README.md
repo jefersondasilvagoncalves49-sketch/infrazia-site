@@ -1,0 +1,31 @@
+# INFRAZIA Technologies — site institucional
+
+Site estático em português, responsivo e preparado para publicação gratuita na Vercel.
+
+## Estrutura
+- `index.html`: conteúdo e estrutura da página
+- `styles.css`: identidade visual e layout responsivo
+- `script.js`: menu mobile e links de contato
+- `assets/favicon.svg`: ícone do site
+- `vercel.json`: configurações básicas de segurança e URLs
+
+## Publicar gratuitamente na Vercel
+1. Extraia o ZIP.
+2. Crie uma conta gratuita em https://vercel.com/.
+3. No painel da Vercel, escolha **Add New → Project**.
+4. Importe o projeto por um repositório GitHub ou use a opção de deploy disponível na sua conta.
+5. Como é um site estático, não precisa configurar framework nem comando de build.
+6. A pasta raiz do projeto é a própria pasta que contém `index.html`.
+7. Clique em **Deploy**. A Vercel fornecerá um endereço `*.vercel.app`.
+
+## Contato
+O WhatsApp está configurado para o número informado: +55 14 99635-6322.
+Se o número mudar, atualize os links `wa.me/5514996356322` em `index.html` e `script.js`.
+
+## Antes de divulgar
+- Teste todos os links e a exibição em celular.
+- Confirme que o WhatsApp está correto.
+- Adicione política de privacidade e aviso de cookies caso passe a usar analytics, pixels, formulários ou ferramentas de rastreamento.
+- Os produtos estão identificados como “em preparação”; não há checkout, pagamento ou área de cliente implementados nesta primeira versão.
+- O formulário de contato foi substituído por link direto ao WhatsApp para não coletar dados sem backend.
+- A marca e o domínio ainda precisam de verificação/registro próprios. A publicação do site não reserva a marca nem o domínio.

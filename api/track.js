@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
     const safeGeo = (value, max = 100) => {
       if (!value) return null;
       try { value = decodeURIComponent(value); } catch {}
-      value = value.replace(/[\\x00-\\x1f\\x7f]/g, "").trim();
+      value = value.replace(/[\x00-\x1f\x7f]/g, "").trim();
       return value ? value.slice(0, max) : null;
     };
     const countryCode = safeGeo(header("x-vercel-ip-country"), 2)?.toUpperCase() || null;

@@ -270,6 +270,7 @@
     el("an-visitors-today").textContent=fmtNumber(data.visitors_today);
     el("an-visitors-30d").textContent=fmtNumber(data.visitors_30d);
     el("an-bot-visitors").textContent=fmtNumber(data.bot_visitors_30d);
+    el("an-bot-events").textContent=fmtNumber(data.bot_events_30d);
     el("an-visitors-now").textContent=fmtNumber(data.visitors_now);
     el("an-page-views").textContent=fmtNumber(data.page_views_30d);
     el("an-product-views").textContent=fmtNumber(data.product_views_30d);

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d11">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel administrativo | INFRAZIA</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/admin/config.js"></script>
+  <script defer src="/admin/admin.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <section id="login-view" class="login-wrap">
+      <a class="brand" href="/" aria-label="Voltar ao site INFRAZIA"><span class="brand-mark">I</span><span><strong>INFRAZIA</strong><small>PAINEL ADMINISTRATIVO</small></span></a>
+      <form id="login-form" class="login-card">
+        <span class="eyebrow">ÁREA RESTRITA</span>
+        <h1>Acesse seu painel.</h1>
+        <p>Entre com o e-mail e a senha cadastrados no sistema.</p>
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="primary-button" type="submit">Entrar no painel <span>↗</span></button>
+        <p id="login-message" class="message" role="status"></p>
+        <a class="back-link" href="/">← Voltar ao site</a>
+      </form>
+      <p class="login-foot">Acesso protegido pela autenticação e pelas políticas de segurança do banco de dados.</p>
+    </section>
+
+    <section id="dashboard-view" class="dashboard" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="/"><span class="brand-mark">I</span><span><strong>INFRAZIA</strong><small>ADMIN</small></span></a>
+        <div class="side-label">GERENCIAMENTO</div>
+        <button class="side-link active" type="button" data-section="products"><span>▦</span> Produtos</button>
+        <div class="sidebar-bottom"><span class="secure-dot"></span> Conexão segura <button id="logout-button" class="logout-button" type="button">Sair da conta ↗</button></div>
+      </aside>
+
+      <div class="main-panel">
+        <header class="topbar"><div><span class="eyebrow">INFRAZIA / ADMINISTRAÇÃO</span><h1>Visão geral</h1></div><div class="account-chip"><span class="avatar">I</span><span id="account-email">Administrador</span></div></header>
+        <div class="content">
+          <div class="welcome-row"><div><h2>Seus produtos</h2><p>Cadastre e organize os produtos digitais da loja.</p></div><button id="new-product-button" class="primary-button" type="button">＋ Novo produto</button></div>
+          <div class="stats-grid">
+            <article class="stat-card"><span>PRODUTOS CADASTRADOS</span><strong id="stat-total">—</strong><small>Total no catálogo</small></article>
+            <article class="stat-card"><span>PUBLICADOS</span><strong id="stat-published">—</strong><small>Visíveis na loja</small></article>
+            <article class="stat-card"><span>RASCUNHOS</span><strong id="stat-drafts">—</strong><small>Em preparação</small></article>
+          </div>
+          <section class="panel-card">
+            <div class="panel-heading"><div><h3>Catálogo de produtos</h3><p>Gerencie descrições, preços e arquivos digitais.</p></div><button id="refresh-button" class="quiet-button" type="button">↻ Atualizar</button></div>
+            <div class="table-wrap"><table><thead><tr><th>PRODUTO</th><th>PREÇO</th><th>STATUS</th><th>ATUALIZADO</th><th></th></tr></thead><tbody id="products-body"><tr><td colspan="5" class="empty-cell">Carregando catálogo...</td></tr></tbody></table></div>
+          </section>
+          <p id="dashboard-message" class="message" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="product-dialog" class="product-dialog">
+    <form id="product-form" class="product-form">
+      <div class="dialog-head"><div><span class="eyebrow">CATÁLOGO INFRAZIA</span><h2 id="dialog-title">Novo produto</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Fechar">×</button></div>
+      <input type="hidden" id="product-id">
+      <label for="product-name">Nome do produto *</label><input id="product-name" required maxlength="120">
+      <label for="product-slug">Endereço (slug) *</label><input id="product-slug" required maxlength="140" placeholder="kit-grafana-infraestrutura">
+      <label for="product-short">Resumo</label><input id="product-short" maxlength="180">
+      <label for="product-description">Descrição completa</label><textarea id="product-description" rows="4"></textarea>
+      <div class="field-grid"><div><label for="product-price">Preço (R$) *</label><input id="product-price" type="number" min="0" step="0.01" value="0" required></div><div><label for="product-category">Categoria</label><input id="product-category" maxlength="60" placeholder="Grafana"></div></div>
+      <label for="product-status">Status</label><select id="product-status"><option value="draft">Rascunho</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select>
+      <label for="cover-file">Imagem de capa (opcional)</label><input id="cover-file" type="file" accept="image/png,image/jpeg,image/webp">
+      <label for="download-file">Arquivo digital para entrega (opcional)</label><input id="download-file" type="file">
+      <p class="field-note">Os arquivos são enviados para um bucket privado. A publicação não libera downloads públicos.</p>
+      <div class="dialog-actions"><button id="cancel-product" class="quiet-button" type="button">Cancelar</button><button id="save-product" class="primary-button" type="submit">Salvar produto</button></div>
+      <p id="form-message" class="message" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>

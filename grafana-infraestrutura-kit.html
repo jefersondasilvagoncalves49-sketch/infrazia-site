@@ -38,7 +38,16 @@
         <h1>Kit Grafana<br><span>Infraestrutura Essencial.</span></h1>
         <p class="product-intro">Uma base prática para montar uma visão clara da sua infraestrutura de TI: dashboards organizados, indicadores importantes e documentação para acelerar a implantação.</p>
         <a class="button button-primary" href="https://wa.me/5514996356322?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20Kit%20Grafana%20Infraestrutura%20Essencial.%20Quero%20ser%20avisado%20quando%20estiver%20dispon%C3%ADvel." target="_blank" rel="noopener">Quero ser avisado do lançamento <span>↗</span></a>
-        <p class="product-note">Sem pagamento nesta etapa. Estamos validando o conteúdo antes de abrir as vendas.</p>
+        <p class="product-note">Modo de demonstração: você pode testar o fluxo sem realizar pagamento.</p>
+        <div class="demo-purchase" style="margin-top:18px;padding:16px;border:1px solid rgba(105,178,220,.24);border-radius:7px;background:rgba(20,31,44,.72)">
+          <strong style="display:block;margin-bottom:8px;color:#dce8f5">Teste de compra e download</strong>
+          <p style="margin:0 0 12px;color:#9aaabd;font-size:12px;line-height:1.6">Simule a aprovação de uma compra para visualizar como o botão de download funcionará. Nenhum pagamento será cobrado.</p>
+          <button class="button button-primary" id="simulate-purchase" type="button">Simular compra aprovada <span>↗</span></button>
+          <div id="demo-download-area" hidden style="margin-top:14px">
+            <p style="margin:0 0 10px;color:#8fe0bb;font-size:12px">Compra de demonstração aprovada! O download de teste está liberado.</p>
+            <a class="button button-primary" href="/demo-download.txt" download="INFRAZIA-arquivo-demonstracao.txt">Baixar arquivo de demonstração <span>↓</span></a>
+          </div>
+        </div>
       </div>
       <div class="product-preview grafana-cover-preview" aria-label="Capa do Kit Grafana Infraestrutura Essencial">
         <img id="grafana-product-cover" alt="Capa do Kit Grafana Infraestrutura Essencial" loading="eager">
@@ -69,3 +78,16 @@
   <script src="/script.js"></script>
 </body>
 </html>
+<script>
+  (function () {
+    const simulateButton = document.getElementById("simulate-purchase");
+    const downloadArea = document.getElementById("demo-download-area");
+    if (!simulateButton || !downloadArea) return;
+    simulateButton.addEventListener("click", function () {
+      downloadArea.hidden = false;
+      simulateButton.textContent = "Compra simulada";
+      simulateButton.disabled = true;
+      downloadArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  })();
+</script>

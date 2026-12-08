@@ -358,3 +358,24 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .grafana-cover-preview { padding: 10px; }
 .grafana-cover-preview img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: contain; border-radius: 4px; }
+
+
+/* Correção reforçada para impedir deslocamento horizontal em celulares */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+  overscroll-behavior-x: none;
+}
+body { position: relative; }
+main, header, footer, section, .section-wrap, .product-layout, .product-stack {
+  max-width: 100%;
+  min-width: 0;
+}
+img, svg, video, canvas { max-width: 100%; }
+.ticker { width: 100%; max-width: 100%; overflow: hidden; }
+.product-card, .store-product-card { min-width: 0; max-width: 100%; }
+@media (max-width: 680px) {
+  .hero-art { width: 100%; max-width: 100%; overflow: hidden; }
+  .product-card:hover { transform: none; }
+}

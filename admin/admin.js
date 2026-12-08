@@ -82,13 +82,18 @@
     }
     setMessage(dashboardMessage, "Catálogo atualizado.", true);
   }
-  async function uploadIfSelected(inputId, folder) {
+  async function uploadIfSelected(inputId, bucket, folder, maxMb) {
     const file = el(inputId).files[0];
     if (!file) return null;
-    if (file.size > 25 * 1024 * 1024) throw new Error("O arquivo excede o limite de 25 MB deste armazenamento.");
+    if (file.size > maxMb * 1024 * 1024) {
+      throw new Error("O arquivo excede o limite de " + maxMb + " MB.");
+    }
+    if (bucket === "infrazia-covers" && !["image/jpeg","image/png","image/webp"].includes(file.type)) {
+      throw new Error("A capa deve estar em JPG, PNG ou WebP.");
+    }
     const safeName = file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"-");
     const path = folder + "/" + crypto.randomUUID() + "-" + safeName;
-    const {error} = await client.storage.from("infrazia-products").upload(path, file, {upsert:false,contentType:file.type || "application/octet-stream"});
+    const {error} = await client.storage.from(bucket).upload(path, file, {upsert:false,contentType:file.type || "application/octet-stream"});
     if (error) throw error;
     return path;
   }

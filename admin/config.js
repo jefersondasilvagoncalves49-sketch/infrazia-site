@@ -1,7 +1,6 @@
 // Configuração pública do cliente Supabase.
-// Use somente a chave publishable (sb_publishable_...) ou anon legacy.
-// NUNCA coloque service_role, secret key ou senha do banco neste arquivo.
+// Esta chave é publishable e pode ser usada no navegador; nunca coloque secret/service_role aqui.
 window.INFRAZIA_SUPABASE = {
   url: "https://vyuzwsfevdfxptxpaext.supabase.co",
-  publishableKey: "COLE_AQUI_SUA_CHAVE_PUBLISHABLE"
+  publishableKey: "sb_publishable_LWlIvL2EpBmC6EZ_vQvtRA_a-S9TRXa"
 };

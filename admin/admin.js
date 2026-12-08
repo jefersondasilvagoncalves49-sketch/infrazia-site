@@ -289,9 +289,11 @@
     renderRankList("analytics-pages",data.pages,"Nenhuma página registrada.");
     renderRankList("analytics-devices",data.devices,"Ainda não há dados de dispositivos.");
     const countryNames = {BR:"Brasil",US:"Estados Unidos",PT:"Portugal",AR:"Argentina",CL:"Chile",MX:"México",ES:"Espanha",DE:"Alemanha",FR:"França",GB:"Reino Unido",CA:"Canadá",IT:"Itália",JP:"Japão"};
-    const geoRows = rows => (rows || []).map(row => ({...row,name:row.name === "BR" ? "Brasil" : row.name.startsWith("BR-") ? row.name.slice(3) : (countryNames[row.name] || row.name)}));
-    renderRankList("analytics-countries",geoRows(data.countries),"Localização ainda não disponível.");
-    renderRankList("analytics-states",geoRows(data.states),"Localização ainda não disponível.");
+    const countryRows = rows => (rows || []).map(row => ({...row,name:countryNames[row.name] || row.name}));
+    const stateNames = {CA:"Califórnia",SP:"São Paulo",NY:"Nova York",TX:"Texas",FL:"Flórida",WA:"Washington",ON:"Ontário",BC:"Colúmbia Britânica"};
+    const stateRows = rows => (rows || []).map(row => ({...row,name:stateNames[row.name] || row.name}));
+    renderRankList("analytics-countries",countryRows(data.countries),"Localização ainda não disponível.");
+    renderRankList("analytics-states",stateRows(data.states),"Localização ainda não disponível.");
     renderRankList("analytics-cities",data.cities,"Localização ainda não disponível.");
     renderRankList("analytics-bots",data.bots,"Nenhum bot identificado neste período.");
     setMessage(message,"Dados atualizados. Período: últimos 30 dias.",true);

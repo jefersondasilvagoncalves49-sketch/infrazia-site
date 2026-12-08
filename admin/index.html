@@ -14,7 +14,14 @@
 </head>
 <body>
   <main class="app-shell">
-    <section id="login-view" class="login-wrap">
+    <section id="auth-loading" class="login-wrap" aria-live="polite">
+      <div class="login-card">
+        <span class="eyebrow">INFRAZIA / ÁREA RESTRITA</span>
+        <h1>Restaurando sua sessão.</h1>
+        <p>Verificando seu acesso com segurança. Aguarde um instante.</p>
+      </div>
+    </section>
+    <section id="login-view" class="login-wrap" hidden>
       <a class="brand" href="/" aria-label="Voltar ao site INFRAZIA"><span class="brand-mark">I</span><span><strong>INFRAZIA</strong><small>PAINEL ADMINISTRATIVO</small></span></a>
       <form id="login-form" class="login-card">
         <span class="eyebrow">ÁREA RESTRITA</span>

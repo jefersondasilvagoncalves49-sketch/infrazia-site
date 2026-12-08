@@ -38,3 +38,75 @@
 #analytics-message{margin-top:8px;font-size:11px}
 @media(max-width:900px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-panels{grid-template-columns:1fr}.analytics-chart{grid-column:auto}}
 @media(max-width:520px){#analytics-section .welcome-row{gap:13px}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.analytics-grid .stat-card{min-height:118px;padding:14px 12px}.analytics-grid .stat-card strong{font-size:23px;margin:12px 0 6px}.analytics-grid .stat-card span{font-size:8px}.analytics-panels{gap:11px}.analytics-panels .panel-heading{min-height:64px;padding:15px}.rank-list{padding:5px 15px 10px}.daily-chart{min-height:168px;padding:13px 9px 12px;gap:5px}.daily-column{height:132px;gap:7px}.daily-bar-wrap{height:100px;padding:0 4px}.daily-label{font-size:9px}.analytics-privacy{align-items:flex-start;line-height:1.55}}
+
+
+/* Padrao unico dos cards do painel: Analytics e Produtos */
+.stat-card,
+.analytics-grid .stat-card {
+  position: relative;
+  min-height: 128px;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid #293644;
+  border-radius: 9px;
+  background: linear-gradient(145deg,#1b222b 0%,#141a21 100%);
+  box-shadow: 0 8px 24px #00000012;
+}
+.stat-card::before,
+.stat-card::after,
+.analytics-grid .stat-card::before,
+.analytics-grid .stat-card::after {
+  content: none !important;
+  display: none !important;
+}
+.stat-card span {
+  display: block;
+  color: #9aabba;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.stat-card strong {
+  display: block;
+  position: static;
+  z-index: auto;
+  margin: 14px 0 7px;
+  color: #f5f8fb;
+  font-size: 29px;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-card small {
+  color: #8b9baa;
+  font-size: 10px;
+}
+.stat-card small b {
+  color: #8fe0bb;
+  font-size: inherit;
+}
+.stats-grid,
+.analytics-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+}
+@media(max-width:900px) {
+  .stats-grid,
+  .analytics-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:520px) {
+  .stats-grid,
+  .analytics-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+  }
+  .stat-card,
+  .analytics-grid .stat-card {
+    min-height: 118px;
+    padding: 14px 12px;
+  }
+  .stat-card span { font-size: 8px; }
+  .stat-card strong { margin: 12px 0 6px; font-size: 23px; }
+}

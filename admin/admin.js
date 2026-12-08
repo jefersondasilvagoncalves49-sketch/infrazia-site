@@ -11,6 +11,9 @@
   let client = null;
   let currentProducts = [];
 
+  // Evita o flash da tela de login enquanto a sessão persistida é recuperada.
+  loginView.hidden = true;
+
   const el = id => document.getElementById(id);
   const money = cents => new Intl.NumberFormat("pt-BR", {style:"currency",currency:"BRL"}).format((cents || 0)/100);
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -123,8 +126,8 @@
     try {
       const id = el("product-id").value || null;
       const existing = currentProducts.find(p=>p.id===id);
-      const coverPath = await uploadIfSelected("cover-file","covers");
-      const downloadPath = await uploadIfSelected("download-file","downloads");
+      const coverPath = await uploadIfSelected("cover-file","infrazia-covers","covers",5);
+      const downloadPath = await uploadIfSelected("download-file","infrazia-products","downloads",25);
       const price = Number(el("product-price").value);
       if (!Number.isFinite(price) || price < 0) throw new Error("Informe um preço válido.");
       const payload = {

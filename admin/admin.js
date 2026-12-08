@@ -102,6 +102,9 @@
     el("product-id").value = "";
     el("product-price").value = "0";
     el("dialog-title").textContent = "Novo produto";
+    el("current-cover-preview").removeAttribute("src");
+    el("current-cover-preview").hidden = true;
+    el("remove-cover-button").hidden = true;
     setMessage(el("form-message"), "");
   }
   function openNewProduct() {

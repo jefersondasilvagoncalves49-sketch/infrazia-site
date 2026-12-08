@@ -19,8 +19,33 @@
     $("product-description").textContent=description;
     $("product-price").textContent=money(data.price_cents);
     document.title=(data.name||"Produto")+" | INFRAZIA Technologies";
-    const message="Olá! Quero comprar o produto "+(data.name||"")+" da INFRAZIA. Valor anunciado: "+money(data.price_cents)+".";
-    $("product-buy").href="https://wa.me/5514996356322?text="+encodeURIComponent(message);
+    const buyButton=$("product-buy");
+    buyButton.addEventListener("click", async event=>{
+      event.preventDefault();
+      const email=$("buyer-email").value.trim();
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+        $("buy-message").textContent="Informe um e-mail válido para receber o acesso ao produto.";
+        $("buyer-email").focus();
+        return;
+      }
+      buyButton.disabled=true;
+      buyButton.textContent="Preparando pagamento...";
+      $("buy-message").textContent="Conectando à InfinitePay com segurança.";
+      try{
+        const response=await fetch("/api/create-checkout",{
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({product_id:data.id,email})
+        });
+        const result=await response.json();
+        if(!response.ok||!result.checkout_url) throw new Error(result.error||"Não foi possível iniciar o pagamento.");
+        window.location.href=result.checkout_url;
+      }catch(error){
+        $("buy-message").textContent=error.message||"Falha ao iniciar o pagamento. Tente novamente.";
+        buyButton.disabled=false;
+        buyButton.innerHTML="Comprar agora <span>↗</span>";
+      }
+    });
     if(data.cover_path){
       const url=client.storage.from("infrazia-covers").getPublicUrl(data.cover_path).data.publicUrl;
       if(url){$("product-cover").src=url;$("product-cover").alt="Capa de "+(data.name||"produto");}

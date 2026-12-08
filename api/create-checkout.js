@@ -1,4 +1,4 @@
-const {configReady, send, sb, INFINITEPAY_API_KEY, INFINITEPAY_HANDLE} = require("./_lib");
+const {configReady, send, sb, INFINITEPAY_API_KEY, INFINITEPAY_HANDLE} = require("../lib/infinitepay");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, {error:"Método não permitido."});
@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
       return send(res, 400, {error:"O preço do produto precisa ser de pelo menos R$ 1,00."});
     }
 
-    const orderNsu = "inf-" + crypto.randomUUID();
+    const orderNsu = "inf-" + require("crypto").randomUUID();
     const inserted = await sb("/rest/v1/orders", {
       method:"POST",
       headers:{Prefer:"return=representation"},
@@ -47,8 +47,10 @@ module.exports = async function handler(req, res) {
       }])
     });
 
-    const origin = "https://" + req.headers.host;
+    const origin = "https://infrazia.vercel.app";
     const payload = {
+      handle:INFINITEPAY_HANDLE,
+      customer:{email:customerEmail},
       items:[{quantity:1, price:product.price_cents, description:product.name}],
       order_nsu:orderNsu,
       redirect_url:origin + "/compra-aprovada?order_nsu=" + encodeURIComponent(orderNsu),

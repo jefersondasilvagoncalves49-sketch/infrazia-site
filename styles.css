@@ -342,3 +342,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .product-requirements { grid-template-columns: 1fr; gap: 16px; }
   .product-final-cta { align-items: stretch; flex-direction: column; padding: 25px 20px; }
 }
+
+
+/* Produtos publicados carregados dinamicamente do catálogo INFRAZIA */
+.store-product-card { align-items: center; }
+.store-product-image { flex: 0 0 76px; width: 76px; height: 76px; object-fit: cover; border-radius: 5px; background: #18212c; }
+.store-product-copy { min-width: 0; flex: 1; }
+.store-product-copy h3 { overflow-wrap: anywhere; }
+.store-product-price { display: inline-block; margin-top: 8px; color: #d5eaff; font: 600 13px var(--display); }
+@media (max-width: 680px) {
+  .store-product-image { flex-basis: 58px; width: 58px; height: 58px; }
+}

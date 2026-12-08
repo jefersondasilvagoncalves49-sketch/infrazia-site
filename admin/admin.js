@@ -269,6 +269,7 @@
     if(!response.ok) throw new Error(data.error||"Falha ao consultar analytics.");
     el("an-visitors-today").textContent=fmtNumber(data.visitors_today);
     el("an-visitors-30d").textContent=fmtNumber(data.visitors_30d);
+    el("an-bot-visitors").textContent=fmtNumber(data.bot_visitors_30d);
     el("an-visitors-now").textContent=fmtNumber(data.visitors_now);
     el("an-page-views").textContent=fmtNumber(data.page_views_30d);
     el("an-product-views").textContent=fmtNumber(data.product_views_30d);
@@ -292,6 +293,7 @@
     renderRankList("analytics-countries",geoRows(data.countries),"Localização ainda não disponível.");
     renderRankList("analytics-states",geoRows(data.states),"Localização ainda não disponível.");
     renderRankList("analytics-cities",data.cities,"Localização ainda não disponível.");
+    renderRankList("analytics-bots",data.bots,"Nenhum bot identificado neste período.");
     setMessage(message,"Dados atualizados. Período: últimos 30 dias.",true);
   }
 

@@ -69,6 +69,7 @@
       <div class="field-grid"><div><label for="product-price">Preço (R$) *</label><input id="product-price" type="number" min="0" step="0.01" value="0" required></div><div><label for="product-category">Categoria</label><input id="product-category" maxlength="60" placeholder="Grafana"></div></div>
       <label for="product-status">Status</label><select id="product-status"><option value="draft">Rascunho</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select>
       <label for="cover-file">Imagem de capa (opcional)</label><input id="cover-file" type="file" accept="image/png,image/jpeg,image/webp">
+      <div class="current-cover-box"><img id="current-cover-preview" alt="Capa atual do produto" hidden><button id="remove-cover-button" class="quiet-button" type="button" hidden>Remover capa atual</button></div>
       <label for="download-file">Arquivo digital para entrega (opcional)</label><input id="download-file" type="file">
       <p class="field-note">A imagem de capa fica visível na loja. O arquivo digital é armazenado em área privada e não é liberado publicamente.</p>
       <div class="dialog-actions"><button id="cancel-product" class="quiet-button" type="button">Cancelar</button><button id="save-product" class="primary-button" type="submit">Salvar produto</button></div>

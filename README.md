@@ -7,7 +7,12 @@ Site institucional estático em português, responsivo e publicado pela integra�
 - `styles.css`: identidade visual e layout responsivo
 - `script.js`: menu mobile e links de contato
 - `favicon.svg`: ícone alinhado à identidade visual
+- `robots.txt` e `sitemap.xml`: orientação de rastreamento e indexação
 - `vercel.json`: configurações básicas de segurança e URLs
+
+## SEO e indexação
+
+O site inclui metadados para compartilhamento, dados estruturados da organização, URL canônica e sitemap XML. Após publicar, cadastre o domínio no Google Search Console para acompanhar a indexação.
 
 ## Publicação na Vercel
 

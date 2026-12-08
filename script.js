@@ -70,12 +70,16 @@ if (year) year.textContent = new Date().getFullYear();
       const grafanaProduct = data.find(product =>
         /grafana/i.test(product.name || "") || /grafana/i.test(product.slug || "")
       );
+      const preview = detailCover.closest(".product-preview");
       if (grafanaProduct && grafanaProduct.cover_path) {
         const coverUrl = client.storage.from("infrazia-covers").getPublicUrl(grafanaProduct.cover_path).data.publicUrl;
         if (coverUrl) {
           detailCover.src = coverUrl;
           detailCover.alt = "Capa de " + (grafanaProduct.name || "Kit Grafana");
+          if (preview) preview.hidden = false;
         }
+      } else if (preview) {
+        preview.hidden = true;
       }
     }
 

@@ -30,6 +30,12 @@
     }
   };
   send({event_name:"page_view"});
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") send({event_name:"session_ping"});
+  },60000);
+  document.addEventListener("visibilitychange",() => {
+    if (document.visibilityState === "visible") send({event_name:"session_ping"});
+  });
 
   window.INFRAZIA_ANALYTICS = {
     productView(product) {

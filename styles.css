@@ -1069,3 +1069,21 @@ img, svg, video, canvas { max-width: 100%; }
     font-size: 16px;
   }
 }
+
+
+/* Evita que poucos produtos estiquem os cards por toda a largura */
+.product-stack {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 280px));
+  justify-content: start;
+  align-items: stretch;
+}
+@media (max-width: 900px) {
+  .product-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .product-stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

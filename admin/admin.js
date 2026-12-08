@@ -31,11 +31,32 @@
     node.style.color = good ? "#8fe0bb" : "#f0b6a9";
   }
   async function requireAdmin(session) {
-    const {data, error} = await client.from("profiles").select("role").eq("id", session.user.id).single();
-    if (error || data?.role !== "admin") {
-      await client.auth.signOut();
-      throw new Error("Esta conta não tem permissão de administrador.");
+    const {data, error} = await client
+      .from("profiles")
+      .select("id, role")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("INFRAZIA: erro ao consultar perfil", {
+        code: error.code,
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+        userId: session.user.id,
+        email: session.user.email
+      });
+      throw new Error("Não foi possível consultar seu perfil no Supabase: " + error.message + (error.code ? " (código " + error.code + ")" : ""));
     }
+
+    if (!data) {
+      throw new Error("Login realizado, mas não foi encontrado um perfil para este usuário. ID autenticado: " + session.user.id);
+    }
+
+    if (data.role !== "admin") {
+      throw new Error("O perfil foi encontrado, mas a função retornada é '" + (data.role || "vazia") + "'. ID: " + data.id);
+    }
+
     return true;
   }
   async function loadProducts() {

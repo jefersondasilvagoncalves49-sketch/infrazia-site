@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d11">
+  <meta name="description" content="Conheça os produtos digitais da INFRAZIA.">
+  <title>Produto | INFRAZIA Technologies</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .dynamic-product-cover{width:100%;max-height:520px;object-fit:contain;border-radius:5px;display:block}
+    .dynamic-product-description{white-space:pre-wrap;color:var(--muted);font-size:14px;line-height:1.9;margin:20px 0}
+    .dynamic-product-price{display:block;font:600 28px var(--display);margin:22px 0;color:#f4f6f8}
+    .dynamic-product-error{padding:50px 0;color:var(--muted);min-height:45vh}
+    .dynamic-buy-note{color:var(--subtle);font-size:11px;line-height:1.7;margin-top:14px}
+    @media(max-width:680px){.product-hero{grid-template-columns:1fr;gap:28px;padding-block:42px 65px}.dynamic-product-cover{max-height:360px}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="INFRAZIA, página inicial"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">INFRAZIA<span>TECHNOLOGIES</span></span></a>
+    <nav class="nav product-nav" aria-label="Navegação principal"><a href="/#solucoes">Soluções</a><a href="/#produtos">Produtos</a><a href="/#sobre">Sobre</a><a href="https://wa.me/5514996356322" target="_blank" rel="noopener" class="nav-cta">Fale conosco <span>↗</span></a></nav>
+  </header>
+  <main id="conteudo" class="product-detail section-wrap">
+    <div class="product-breadcrumb"><a href="/">Início</a><span>/</span><a href="/#produtos">INFRAZIA LAB</a><span>/</span><span id="product-breadcrumb-name">Produto</span></div>
+    <div id="product-loading" class="dynamic-product-error">Carregando produto...</div>
+    <section id="product-content" class="product-hero" hidden>
+      <div class="product-detail-copy">
+        <div class="eyebrow"><span class="pulse"></span> INFRAZIA LAB / PRODUTO DIGITAL</div>
+        <span class="product-pill" id="product-category">PRODUTO DIGITAL</span>
+        <h1 id="product-name">Produto</h1>
+        <p class="dynamic-product-description" id="product-description"></p>
+        <strong class="dynamic-product-price" id="product-price"></strong>
+        <a class="button button-primary" id="product-buy" href="#" target="_blank" rel="noopener">Comprar pelo WhatsApp <span>↗</span></a>
+        <p class="dynamic-buy-note">O pedido será iniciado pelo WhatsApp. O pagamento online e a liberação automática do download serão integrados em uma próxima etapa; nenhum pagamento é processado nesta página.</p>
+      </div>
+      <div class="product-preview" id="product-cover-wrap"><img id="product-cover" class="dynamic-product-cover" alt="Capa do produto"></div>
+    </section>
+    <section id="product-error" class="dynamic-product-error" hidden><h1>Produto não encontrado</h1><p>Este produto pode não estar mais disponível ou o link está incorreto.</p><a class="button button-primary" href="/#produtos">Voltar ao catálogo</a></section>
+  </main>
+  <footer class="footer"><div class="section-wrap footer-bottom"><span>© <span id="year"></span> INFRAZIA Technologies. Todos os direitos reservados.</span><a href="/">Voltar ao site principal ↗</a></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/admin/config.js"></script>
+  <script src="/produto.js?v=20261208a"></script>
+</body>
+</html>

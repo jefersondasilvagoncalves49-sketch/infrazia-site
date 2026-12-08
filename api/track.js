@@ -1,0 +1,37 @@
+const {SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, sb, send} = require("../lib/infinitepay");
+
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") return send(res, 405, {error:"Método não permitido."});
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return send(res, 503, {error:"Analytics não configurado."});
+  try {
+    const body = req.body || {};
+    const allowed = new Set(["page_view","product_view","buy_click"]);
+    const eventName = String(body.event_name || "");
+    if (!allowed.has(eventName)) return send(res, 400, {error:"Evento inválido."});
+    const visitorId = String(body.visitor_id || "");
+    if (!/^[a-f0-9-]{16,64}$/i.test(visitorId)) return send(res, 400, {error:"Identificador de sessão inválido."});
+    const pagePath = String(body.page_path || "/").slice(0,250);
+    const productId = /^[0-9a-f-]{36}$/i.test(String(body.product_id || "")) ? body.product_id : null;
+    let referrer = null;
+    try { if (body.referrer) referrer = new URL(String(body.referrer)).origin.slice(0,200); } catch {}
+    const row = {
+      event_name:eventName,
+      visitor_id:visitorId,
+      page_path:pagePath.startsWith("/") ? pagePath : "/",
+      product_id:productId,
+      product_name:body.product_name ? String(body.product_name).slice(0,140) : null,
+      referrer,
+      utm_source:body.utm_source ? String(body.utm_source).slice(0,100) : null,
+      device_type:["mobile","desktop","tablet"].includes(body.device_type) ? body.device_type : "unknown"
+    };
+    await sb("/rest/v1/site_events", {
+      method:"POST",
+      headers:{Prefer:"return=minimal"},
+      body:JSON.stringify([row])
+    });
+    return send(res, 202, {ok:true});
+  } catch (error) {
+    console.error("analytics track error", {message:error.message,status:error.status,details:error.details});
+    return send(res, 500, {error:"Não foi possível registrar o acesso."});
+  }
+};

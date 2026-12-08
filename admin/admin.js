@@ -306,7 +306,8 @@
       await requireAdmin(data.session);
       showDashboard(data.session.user.email);
       showSection("analytics");
-      await Promise.all([loadProducts(),loadAnalytics()]);
+      await loadProducts();
+      loadAnalytics().catch(error=>setMessage(el("analytics-message"),error.message));
     } catch(error) {
       showLogin(error.message || "Não foi possível entrar.");
     } finally {
@@ -332,7 +333,7 @@
 
   client.auth.getSession().then(async({data,error})=>{
     if(error || !data.session) return showLogin();
-    try { await requireAdmin(data.session); showDashboard(data.session.user.email); showSection("analytics"); await Promise.all([loadProducts(),loadAnalytics()]); }
+    try { await requireAdmin(data.session); showDashboard(data.session.user.email); showSection("analytics"); await loadProducts(); loadAnalytics().catch(error=>setMessage(el("analytics-message"),error.message)); }
     catch(e){showLogin(e.message);}
   });
 })();

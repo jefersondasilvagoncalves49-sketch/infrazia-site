@@ -26,8 +26,33 @@ module.exports = async function handler(req, res) {
     const regionCode = safeGeo(header("x-vercel-ip-country-region"), 16)?.toUpperCase() || null;
     const city = safeGeo(header("x-vercel-ip-city"), 100);
 
+    // Classificação conservadora por User-Agent recebido no servidor.
+    // Não persiste o User-Agent completo nem qualquer endereço IP.
+    const userAgent = String(req.headers["user-agent"] || "").slice(0,500);
+    const botRules = [
+      ["Googlebot", /Googlebot|Google-InspectionTool/i],
+      ["Bingbot", /bingbot|BingPreview/i],
+      ["Yahoo Slurp", /Slurp/i],
+      ["DuckDuckBot", /DuckDuckBot/i],
+      ["Applebot", /Applebot/i],
+      ["GPTBot", /GPTBot|ChatGPT-User|OAI-SearchBot/i],
+      ["ClaudeBot", /ClaudeBot|Claude-Web/i],
+      ["Meta crawler", /facebookexternalhit|Facebot|meta-externalagent/i],
+      ["Twitterbot", /Twitterbot/i],
+      ["Pinterestbot", /Pinterestbot/i],
+      ["Bytespider", /Bytespider/i],
+      ["AhrefsBot", /AhrefsBot/i],
+      ["SemrushBot", /SemrushBot/i],
+      ["Headless browser", /HeadlessChrome|PhantomJS|Playwright|Puppeteer/i],
+      ["Crawler genérico", /\b(bot|crawler|spider|slurp)\b/i]
+    ];
+    const detectedBot = botRules.find(([, pattern]) => pattern.test(userAgent));
+    const isBot = Boolean(detectedBot);
+
     const row = {
       event_name:eventName,
+      is_bot:isBot,
+      bot_name:detectedBot ? detectedBot[0] : null,
       visitor_id:visitorId,
       page_path:pagePath.startsWith("/") ? pagePath : "/",
       product_id:productId,

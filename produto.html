@@ -17,6 +17,10 @@
     .dynamic-product-price{display:block;font:600 28px var(--display);margin:22px 0;color:#f4f6f8}
     .dynamic-product-error{padding:50px 0;color:var(--muted);min-height:45vh}
     .dynamic-buy-note{color:var(--subtle);font-size:11px;line-height:1.7;margin-top:14px}
+    .dynamic-buy-label{display:block;color:var(--muted);font-size:12px;margin:18px 0 7px}
+    .dynamic-buy-email{display:block;width:min(100%,390px);padding:13px 14px;border:1px solid rgba(190,203,219,.2);border-radius:6px;background:#111820;color:#fff;font:inherit;margin-bottom:12px}
+    #product-buy{border:0;cursor:pointer}
+    #product-buy:disabled{opacity:.65;cursor:wait}
     @media(max-width:680px){.product-hero{grid-template-columns:1fr;gap:28px;padding-block:42px 65px}.dynamic-product-cover{max-height:360px}}
   </style>
 </head>
@@ -36,8 +40,10 @@
         <h1 id="product-name">Produto</h1>
         <p class="dynamic-product-description" id="product-description"></p>
         <strong class="dynamic-product-price" id="product-price"></strong>
-        <a class="button button-primary" id="product-buy" href="#" target="_blank" rel="noopener">Comprar pelo WhatsApp <span>↗</span></a>
-        <p class="dynamic-buy-note">O pedido será iniciado pelo WhatsApp. O pagamento online e a liberação automática do download serão integrados em uma próxima etapa; nenhum pagamento é processado nesta página.</p>
+        <label for="buyer-email" class="dynamic-buy-label">Seu e-mail para receber o produto</label>
+        <input id="buyer-email" class="dynamic-buy-email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
+        <button class="button button-primary" id="product-buy" type="button">Comprar agora <span>↗</span></button>
+        <p id="buy-message" class="dynamic-buy-note" role="status">Pagamento seguro via Pix ou cartão pela InfinitePay. Sem necessidade de criar conta na INFRAZIA.</p>
       </div>
       <div class="product-preview" id="product-cover-wrap"><img id="product-cover" class="dynamic-product-cover" alt="Capa do produto"></div>
     </section>

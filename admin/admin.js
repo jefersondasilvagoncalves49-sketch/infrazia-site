@@ -1,0 +1,189 @@
+(() => {
+  const cfg = window.INFRAZIA_SUPABASE || {};
+  const hasConfig = cfg.url && cfg.publishableKey && !cfg.publishableKey.includes("COLE_AQUI");
+  const loginView = document.getElementById("login-view");
+  const dashboardView = document.getElementById("dashboard-view");
+  const loginForm = document.getElementById("login-form");
+  const loginMessage = document.getElementById("login-message");
+  const dashboardMessage = document.getElementById("dashboard-message");
+  const dialog = document.getElementById("product-dialog");
+  const productForm = document.getElementById("product-form");
+  let client = null;
+  let currentProducts = [];
+
+  const el = id => document.getElementById(id);
+  const money = cents => new Intl.NumberFormat("pt-BR", {style:"currency",currency:"BRL"}).format((cents || 0)/100);
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const slugify = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+  function showLogin(message = "") {
+    loginView.hidden = false;
+    dashboardView.hidden = true;
+    loginMessage.textContent = message;
+  }
+  function showDashboard(email) {
+    loginView.hidden = true;
+    dashboardView.hidden = false;
+    el("account-email").textContent = email || "Administrador";
+  }
+  function setMessage(node, message, good = false) {
+    node.textContent = message;
+    node.style.color = good ? "#8fe0bb" : "#f0b6a9";
+  }
+  async function requireAdmin(session) {
+    const {data, error} = await client.from("profiles").select("role").eq("id", session.user.id).single();
+    if (error || data?.role !== "admin") {
+      await client.auth.signOut();
+      throw new Error("Esta conta não tem permissão de administrador.");
+    }
+    return true;
+  }
+  async function loadProducts() {
+    setMessage(dashboardMessage, "Atualizando catálogo...", true);
+    const {data, error} = await client.from("products").select("*").order("updated_at", {ascending:false});
+    if (error) throw error;
+    currentProducts = data || [];
+    el("stat-total").textContent = currentProducts.length;
+    el("stat-published").textContent = currentProducts.filter(p=>p.status==="published").length;
+    el("stat-drafts").textContent = currentProducts.filter(p=>p.status==="draft").length;
+    const tbody = el("products-body");
+    if (!currentProducts.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">Nenhum produto cadastrado. Toque em “Novo produto” para começar.</td></tr>';
+    } else {
+      tbody.innerHTML = currentProducts.map(p => {
+        const status = p.status === "published" ? "Publicado" : p.status === "archived" ? "Arquivado" : "Rascunho";
+        const date = new Date(p.updated_at).toLocaleDateString("pt-BR");
+        return '<tr><td><span class="product-name-cell">'+escapeHtml(p.name)+'</span><span class="product-sub">'+escapeHtml(p.category || "Sem categoria")+'</span></td><td>'+money(p.price_cents)+'</td><td><span class="status-pill status-'+escapeHtml(p.status)+'">'+status+'</span></td><td>'+date+'</td><td><div class="row-actions"><button type="button" data-edit="'+p.id+'">Editar</button><button type="button" data-delete="'+p.id+'">Excluir</button></div></td></tr>';
+      }).join("");
+    }
+    setMessage(dashboardMessage, "Catálogo atualizado.", true);
+  }
+  async function uploadIfSelected(inputId, folder) {
+    const file = el(inputId).files[0];
+    if (!file) return null;
+    if (file.size > 25 * 1024 * 1024) throw new Error("O arquivo excede o limite de 25 MB deste armazenamento.");
+    const safeName = file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"-");
+    const path = folder + "/" + crypto.randomUUID() + "-" + safeName;
+    const {error} = await client.storage.from("infrazia-products").upload(path, file, {upsert:false,contentType:file.type || "application/octet-stream"});
+    if (error) throw error;
+    return path;
+  }
+  function resetForm() {
+    productForm.reset();
+    el("product-id").value = "";
+    el("product-price").value = "0";
+    el("dialog-title").textContent = "Novo produto";
+    setMessage(el("form-message"), "");
+  }
+  function openNewProduct() {
+    resetForm();
+    dialog.showModal();
+  }
+  function openEditProduct(id) {
+    const p = currentProducts.find(item=>item.id===id);
+    if (!p) return;
+    resetForm();
+    el("dialog-title").textContent = "Editar produto";
+    el("product-id").value = p.id;
+    el("product-name").value = p.name;
+    el("product-slug").value = p.slug;
+    el("product-short").value = p.short_description || "";
+    el("product-description").value = p.description || "";
+    el("product-price").value = (p.price_cents/100).toFixed(2);
+    el("product-category").value = p.category || "";
+    el("product-status").value = p.status;
+    dialog.showModal();
+  }
+  async function saveProduct(event) {
+    event.preventDefault();
+    const button = el("save-product");
+    button.disabled = true;
+    button.textContent = "Salvando...";
+    try {
+      const id = el("product-id").value || null;
+      const existing = currentProducts.find(p=>p.id===id);
+      const coverPath = await uploadIfSelected("cover-file","covers");
+      const downloadPath = await uploadIfSelected("download-file","downloads");
+      const price = Number(el("product-price").value);
+      if (!Number.isFinite(price) || price < 0) throw new Error("Informe um preço válido.");
+      const payload = {
+        name:el("product-name").value.trim(),
+        slug:slugify(el("product-slug").value || el("product-name").value),
+        short_description:el("product-short").value.trim() || null,
+        description:el("product-description").value.trim() || null,
+        price_cents:Math.round(price*100),
+        category:el("product-category").value.trim() || null,
+        status:el("product-status").value,
+        cover_path:coverPath || existing?.cover_path || null,
+        download_path:downloadPath || existing?.download_path || null,
+        updated_at:new Date().toISOString()
+      };
+      if (!payload.name || !payload.slug) throw new Error("Nome e endereço do produto são obrigatórios.");
+      const result = id
+        ? await client.from("products").update(payload).eq("id",id)
+        : await client.from("products").insert(payload);
+      if (result.error) throw result.error;
+      dialog.close();
+      resetForm();
+      await loadProducts();
+      setMessage(dashboardMessage,"Produto salvo com sucesso.",true);
+    } catch(error) {
+      setMessage(el("form-message"),error.message || "Não foi possível salvar o produto.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Salvar produto";
+    }
+  }
+  async function deleteProduct(id) {
+    const p = currentProducts.find(item=>item.id===id);
+    if (!p || !confirm('Excluir o produto "'+p.name+'"? Esta ação não pode ser desfeita.')) return;
+    const {error} = await client.from("products").delete().eq("id",id);
+    if (error) { setMessage(dashboardMessage,error.message); return; }
+    await loadProducts();
+    setMessage(dashboardMessage,"Produto excluído.",true);
+  }
+
+  if (!window.supabase || !hasConfig) {
+    showLogin("A configuração pública do Supabase ainda não foi concluída. O painel está preparado, mas falta inserir a chave publishable do projeto.");
+    loginForm.addEventListener("submit", e=>e.preventDefault());
+    return;
+  }
+  client = window.supabase.createClient(cfg.url,cfg.publishableKey);
+
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = loginForm.querySelector("button[type=submit]");
+    button.disabled = true;
+    setMessage(loginMessage,"Validando acesso...",true);
+    try {
+      const {data,error} = await client.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});
+      if (error) throw error;
+      await requireAdmin(data.session);
+      showDashboard(data.session.user.email);
+      await loadProducts();
+    } catch(error) {
+      showLogin(error.message || "Não foi possível entrar.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+  el("logout-button").addEventListener("click",async()=>{await client.auth.signOut();showLogin("Você saiu do painel.");});
+  el("new-product-button").addEventListener("click",openNewProduct);
+  el("close-dialog").addEventListener("click",()=>dialog.close());
+  el("cancel-product").addEventListener("click",()=>dialog.close());
+  el("refresh-button").addEventListener("click",()=>loadProducts().catch(e=>setMessage(dashboardMessage,e.message)));
+  el("product-name").addEventListener("input",()=>{if(!el("product-id").value)el("product-slug").value=slugify(el("product-name").value);});
+  el("products-body").addEventListener("click",event=>{
+    const edit=event.target.closest("[data-edit]");
+    const del=event.target.closest("[data-delete]");
+    if(edit)openEditProduct(edit.dataset.edit);
+    if(del)deleteProduct(del.dataset.delete);
+  });
+  productForm.addEventListener("submit",saveProduct);
+
+  client.auth.getSession().then(async({data,error})=>{
+    if(error || !data.session) return showLogin();
+    try { await requireAdmin(data.session); showDashboard(data.session.user.email); await loadProducts(); }
+    catch(e){showLogin(e.message);}
+  });
+})();

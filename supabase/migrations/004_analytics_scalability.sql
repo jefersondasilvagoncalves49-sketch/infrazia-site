@@ -91,7 +91,7 @@ orders_summary as (
 )
 select jsonb_build_object(
   'period_days', 30,
-  'visitors_today', (select count(distinct visitor_id) from events where created_at >= p_today),
+  'visitors_today', (select count(distinct visitor_id) from events where created_at >= ((now() at time zone p_timezone)::date::timestamp at time zone p_timezone)),
   'visitors_30d', (select count(distinct visitor_id) from events),
   'visitors_now', (select count(distinct visitor_id) from events where created_at >= p_last5),
   'page_views_30d', (select count(*) from events where event_name = 'page_view'),

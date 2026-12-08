@@ -858,3 +858,56 @@ img, svg, video, canvas { max-width: 100%; }
     translate: none;
   }
 }
+
+
+/* Ajuste de legibilidade das etiquetas ao redor do logo */
+.hero-art .art-tag {
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 10px 14px;
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: .105em;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: visible;
+}
+.hero-art .tag-top { top: 34px; right: 3%; }
+.hero-art .tag-bottom { bottom: 28px; left: 3%; }
+
+@media (max-width: 680px) {
+  .hero-art {
+    transform: none;
+    transform-origin: center;
+    height: 320px;
+    margin: 0 0 -8px;
+    overflow: hidden;
+  }
+  .hero-art .orbit-a { width: 290px; height: 190px; }
+  .hero-art .orbit-b { width: 340px; height: 225px; }
+  .hero-art .orbit-c { width: 235px; height: 300px; }
+  .hero-art .core { width: 142px; height: 142px; }
+  .hero-art .core-inner { width: 116px; height: 116px; }
+  .hero-art .core-symbol { font-size: 45px; }
+  .hero-art .art-tag {
+    min-height: 36px;
+    padding: 9px 10px;
+    font-size: 9px;
+    letter-spacing: .075em;
+    max-width: calc(100% - 12px);
+  }
+  .hero-art .tag-top { top: 10px; right: 6px; }
+  .hero-art .tag-bottom { bottom: 9px; left: 6px; }
+}
+@media (max-width: 380px) {
+  .hero-art .art-tag {
+    font-size: 8.5px;
+    padding: 8px 8px;
+    letter-spacing: .045em;
+  }
+  .hero-art .tag-top { right: 4px; }
+  .hero-art .tag-bottom { left: 4px; }
+}

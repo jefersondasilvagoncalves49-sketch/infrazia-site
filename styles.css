@@ -1028,3 +1028,44 @@ img, svg, video, canvas { max-width: 100%; }
     padding: 0;
   }
 }
+
+
+/* Catálogo mais compacto: mais produtos por linha sem perder a capa 4:3 */
+.product-stack {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+}
+.product-stack .store-product-media {
+  aspect-ratio: 4 / 3;
+}
+.product-stack .store-product-copy {
+  padding: 18px;
+}
+.product-stack .store-product-copy h3 {
+  margin-top: 12px;
+  font-size: 17px;
+}
+.product-stack .store-product-copy p {
+  min-height: 50px;
+  font-size: 11px;
+}
+.store-product-bottom {
+  padding-top: 16px;
+}
+@media (max-width: 900px) {
+  .product-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .product-stack {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .product-stack .store-product-copy {
+    padding: 17px;
+  }
+  .product-stack .store-product-copy h3 {
+    font-size: 16px;
+  }
+}

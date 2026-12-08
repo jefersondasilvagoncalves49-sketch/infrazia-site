@@ -47,7 +47,7 @@ function renderProductTicker(products = []) {
   if (!tickerTrack) return;
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const coverItems = products
-    .filter(product => product.status === "published" && product.cover_path)
+    .filter(product => product.cover_path)
     .map(product => {
       const coverUrl = window.__infraziaSupabaseClient
         ? window.__infraziaSupabaseClient.storage.from("infrazia-covers").getPublicUrl(product.cover_path).data.publicUrl

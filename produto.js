@@ -19,6 +19,7 @@
     $("product-description").textContent=description;
     $("product-price").textContent=money(data.price_cents);
     document.title=(data.name||"Produto")+" | INFRAZIA Technologies";
+    if(window.INFRAZIA_ANALYTICS) window.INFRAZIA_ANALYTICS.productView(data);
     const buyButton=$("product-buy");
     buyButton.addEventListener("click", async event=>{
       event.preventDefault();
@@ -28,6 +29,7 @@
         $("buyer-email").focus();
         return;
       }
+      if(window.INFRAZIA_ANALYTICS) window.INFRAZIA_ANALYTICS.buyClick(data);
       buyButton.disabled=true;
       buyButton.textContent="Preparando pagamento...";
       $("buy-message").textContent="Conectando à InfinitePay com segurança.";

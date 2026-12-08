@@ -4,6 +4,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, {error:"Método não permitido."});
   if (!configReady()) return send(res, 503, {error:"Checkout ainda não configurado no servidor."});
 
+  let stage = "validating-request";
   try {
     const {product_id, email} = req.body || {};
     const customerEmail = String(email || "").trim().toLowerCase();
@@ -11,6 +12,7 @@ module.exports = async function handler(req, res) {
       return send(res, 400, {error:"Informe um e-mail válido para receber o acesso ao produto."});
     }
 
+    stage = "reading-product";
     const products = await sb("/rest/v1/products?select=id,name,price_cents,download_path,status&id=eq." + encodeURIComponent(product_id) + "&status=eq.published&limit=1");
     const product = products && products[0];
     if (!product) return send(res, 404, {error:"Produto não encontrado ou indisponível."});
@@ -20,6 +22,7 @@ module.exports = async function handler(req, res) {
     }
 
     const orderNsu = "inf-" + require("crypto").randomUUID();
+    stage = "creating-order";
     const inserted = await sb("/rest/v1/orders", {
       method:"POST",
       headers:{Prefer:"return=representation"},
@@ -36,6 +39,7 @@ module.exports = async function handler(req, res) {
     const order = inserted && inserted[0];
     if (!order) throw new Error("Não foi possível registrar o pedido.");
 
+    stage = "creating-order-item";
     await sb("/rest/v1/order_items", {
       method:"POST",
       body:JSON.stringify([{
@@ -62,6 +66,7 @@ module.exports = async function handler(req, res) {
       }
     };
 
+    stage = "creating-infinitepay-checkout";
     const checkoutResponse = await fetch("https://api.checkout.infinitepay.io/links", {
       method:"POST",
       headers:{
@@ -81,13 +86,14 @@ module.exports = async function handler(req, res) {
       return send(res, 502, {error:"A InfinitePay não conseguiu gerar o checkout. Confira se o Checkout Integrado está habilitado na conta."});
     }
 
+    stage = "saving-checkout-url";
     await sb("/rest/v1/orders?id=eq." + encodeURIComponent(order.id), {
       method:"PATCH",
       body:JSON.stringify({checkout_url:checkoutUrl,updated_at:new Date().toISOString()})
     });
     return send(res, 200, {checkout_url:checkoutUrl});
   } catch (error) {
-    console.error("create-checkout error", error.message);
+    console.error("create-checkout error", {stage, message:error.message, status:error.status || null, details:error.details || null});
     return send(res, 500, {error:"Não foi possível iniciar o pagamento. Tente novamente."});
   }
 };

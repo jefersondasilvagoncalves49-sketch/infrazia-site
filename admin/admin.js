@@ -242,6 +242,52 @@
     }
   }
 
+  function showSection(section) {
+    const analytics = section === "analytics";
+    el("analytics-section").hidden = !analytics;
+    el("products-section").hidden = analytics;
+    document.querySelectorAll(".side-link[data-section]").forEach(button => {
+      button.classList.toggle("active",button.dataset.section===section);
+    });
+  }
+  const fmtNumber = value => new Intl.NumberFormat("pt-BR").format(Number(value)||0);
+  function renderRankList(id,rows,empty) {
+    const node=el(id);
+    if(!rows||!rows.length){node.innerHTML='<p class="empty-cell">'+empty+'</p>';return;}
+    node.innerHTML=rows.map(row=>'<div class="rank-row"><span class="rank-name" title="'+escapeHtml(row.name)+'">'+escapeHtml(row.name)+'</span><strong class="rank-value">'+fmtNumber(row.value)+'</strong></div>').join("");
+  }
+  async function loadAnalytics() {
+    const message=el("analytics-message");
+    setMessage(message,"Atualizando indicadores...",true);
+    const {data:{session}}=await client.auth.getSession();
+    if(!session) throw new Error("Sua sessão expirou. Entre novamente.");
+    const response=await fetch("/api/admin-analytics",{
+      headers:{Authorization:"Bearer "+session.access_token,"x-supabase-apikey":cfg.publishableKey}
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"Falha ao consultar analytics.");
+    el("an-visitors-today").textContent=fmtNumber(data.visitors_today);
+    el("an-visitors-30d").textContent=fmtNumber(data.visitors_30d);
+    el("an-visitors-now").textContent=fmtNumber(data.visitors_now);
+    el("an-page-views").textContent=fmtNumber(data.page_views_30d);
+    el("an-product-views").textContent=fmtNumber(data.product_views_30d);
+    el("an-paid-orders").textContent=fmtNumber(data.paid_orders_30d);
+    el("an-pending-orders").textContent=fmtNumber(data.pending_orders);
+    el("an-revenue").textContent=money(data.revenue_cents_30d);
+    el("an-conversion").textContent="Conversão estimada: "+(Number(data.conversion_rate)||0).toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";
+    const days=data.daily||[];
+    const max=Math.max(1,...days.map(x=>Number(x.visitors)||0));
+    el("analytics-daily").innerHTML=days.map(day=>{
+      const value=Number(day.visitors)||0;
+      const height=Math.max(3,Math.round(value/max*100));
+      return '<div class="daily-column"><span class="daily-value">'+fmtNumber(value)+'</span><div class="daily-bar-wrap"><div class="daily-bar" style="height:'+height+'%"></div></div><span class="daily-label">'+escapeHtml(day.day)+'</span></div>';
+    }).join("");
+    renderRankList("analytics-products",data.products,"Nenhuma visualização de produto registrada.");
+    renderRankList("analytics-sources",data.sources,"Nenhuma campanha identificada por UTM.");
+    renderRankList("analytics-pages",data.pages,"Nenhuma página registrada.");
+    setMessage(message,"Dados atualizados. Período: últimos 30 dias.",true);
+  }
+
   if (!window.supabase || !hasConfig) {
     showLogin("A configuração pública do Supabase ainda não foi concluída. O painel está preparado, mas falta inserir a chave publishable do projeto.");
     loginForm.addEventListener("submit", e=>e.preventDefault());
@@ -259,7 +305,8 @@
       if (error) throw error;
       await requireAdmin(data.session);
       showDashboard(data.session.user.email);
-      await loadProducts();
+      showSection("analytics");
+      await Promise.all([loadProducts(),loadAnalytics()]);
     } catch(error) {
       showLogin(error.message || "Não foi possível entrar.");
     } finally {
@@ -267,6 +314,8 @@
     }
   });
   el("logout-button").addEventListener("click",async()=>{await client.auth.signOut();showLogin("Você saiu do painel.");});
+  document.querySelectorAll(".side-link[data-section]").forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.section)));
+  el("analytics-refresh").addEventListener("click",()=>loadAnalytics().catch(e=>setMessage(el("analytics-message"),e.message)) );
   el("new-product-button").addEventListener("click",openNewProduct);
   el("close-dialog").addEventListener("click",()=>dialog.close());
   el("cancel-product").addEventListener("click",()=>dialog.close());
@@ -283,7 +332,7 @@
 
   client.auth.getSession().then(async({data,error})=>{
     if(error || !data.session) return showLogin();
-    try { await requireAdmin(data.session); showDashboard(data.session.user.email); await loadProducts(); }
+    try { await requireAdmin(data.session); showDashboard(data.session.user.email); showSection("analytics"); await Promise.all([loadProducts(),loadAnalytics()]); }
     catch(e){showLogin(e.message);}
   });
 })();

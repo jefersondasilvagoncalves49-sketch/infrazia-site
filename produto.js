@@ -23,7 +23,7 @@
     buyButton.addEventListener("click", async event=>{
       event.preventDefault();
       const email=$("buyer-email").value.trim();
-      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
         $("buy-message").textContent="Informe um e-mail válido para receber o acesso ao produto.";
         $("buyer-email").focus();
         return;

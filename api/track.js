@@ -14,6 +14,18 @@ module.exports = async function handler(req, res) {
     const productId = /^[0-9a-f-]{36}$/i.test(String(body.product_id || "")) ? body.product_id : null;
     let referrer = null;
     try { if (body.referrer) referrer = new URL(String(body.referrer)).origin.slice(0,200); } catch {}
+    // Geolocalização aproximada fornecida pela Vercel; nenhum IP é persistido.
+    const header = name => String(req.headers[name] || "").trim();
+    const safeGeo = (value, max = 100) => {
+      if (!value) return null;
+      try { value = decodeURIComponent(value); } catch {}
+      value = value.replace(/[\\x00-\\x1f\\x7f]/g, "").trim();
+      return value ? value.slice(0, max) : null;
+    };
+    const countryCode = safeGeo(header("x-vercel-ip-country"), 2)?.toUpperCase() || null;
+    const regionCode = safeGeo(header("x-vercel-ip-country-region"), 16)?.toUpperCase() || null;
+    const city = safeGeo(header("x-vercel-ip-city"), 100);
+
     const row = {
       event_name:eventName,
       visitor_id:visitorId,
@@ -22,7 +34,10 @@ module.exports = async function handler(req, res) {
       product_name:body.product_name ? String(body.product_name).slice(0,140) : null,
       referrer,
       utm_source:body.utm_source ? String(body.utm_source).slice(0,100) : null,
-      device_type:["mobile","desktop","tablet"].includes(body.device_type) ? body.device_type : "unknown"
+      device_type:["mobile","desktop","tablet"].includes(body.device_type) ? body.device_type : "unknown",
+      country_code:countryCode,
+      region_code:regionCode,
+      city
     };
     await sb("/rest/v1/site_events", {
       method:"POST",

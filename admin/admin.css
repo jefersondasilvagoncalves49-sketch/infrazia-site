@@ -110,3 +110,84 @@
   .stat-card span { font-size: 8px; }
   .stat-card strong { margin: 12px 0 6px; font-size: 23px; }
 }
+
+
+/* PADRAO FINAL — cards de indicadores iguais em todas as telas do admin */
+#analytics-section .analytics-grid .stat-card,
+#products-section .stats-grid .stat-card {
+  position: relative !important;
+  display: block;
+  min-height: 128px !important;
+  padding: 20px !important;
+  overflow: hidden;
+  border: 1px solid #293644 !important;
+  border-radius: 9px !important;
+  background: linear-gradient(145deg,#1b222b 0%,#141a21 100%) !important;
+  box-shadow: 0 8px 24px #00000012 !important;
+}
+#analytics-section .analytics-grid .stat-card::before,
+#analytics-section .analytics-grid .stat-card::after,
+#products-section .stats-grid .stat-card::before,
+#products-section .stats-grid .stat-card::after {
+  content: none !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#analytics-section .analytics-grid .stat-card span,
+#products-section .stats-grid .stat-card span {
+  display: block;
+  color: #9aabba !important;
+  font-size: 9px !important;
+  font-weight: 700;
+  letter-spacing: .14em !important;
+}
+#analytics-section .analytics-grid .stat-card strong,
+#products-section .stats-grid .stat-card strong {
+  display: block;
+  position: static !important;
+  z-index: auto !important;
+  margin: 14px 0 7px !important;
+  color: #f5f8fb !important;
+  font-size: 29px !important;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+#analytics-section .analytics-grid .stat-card small,
+#products-section .stats-grid .stat-card small {
+  color: #8b9baa !important;
+  font-size: 10px !important;
+}
+#analytics-section .analytics-grid .stat-card small b,
+#products-section .stats-grid .stat-card small b {
+  color: #8fe0bb !important;
+  font-size: inherit;
+}
+@media(max-width:900px) {
+  #analytics-section .analytics-grid,
+  #products-section .stats-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:520px) {
+  #analytics-section .analytics-grid,
+  #products-section .stats-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+  }
+  #analytics-section .analytics-grid .stat-card,
+  #products-section .stats-grid .stat-card {
+    min-height: 118px !important;
+    padding: 14px 12px !important;
+  }
+  #analytics-section .analytics-grid .stat-card span,
+  #products-section .stats-grid .stat-card span { font-size: 8px !important; }
+  #analytics-section .analytics-grid .stat-card strong,
+  #products-section .stats-grid .stat-card strong {
+    margin: 12px 0 6px !important;
+    font-size: 23px !important;
+  }
+}

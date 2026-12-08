@@ -3,8 +3,9 @@
 Site institucional estático em português, responsivo e publicado pela integração GitHub + Vercel. Identidade visual em grafite, com detalhes em azul e ciano.
 
 ## Estrutura
-- `index.html`: conteúdo e estrutura da página
-- `styles.css`: identidade visual e layout responsivo
+- `index.html`: conteúdo e estrutura da página inicial
+- `grafana-infraestrutura-kit.html`: página de apresentação do primeiro produto
+- `styles.css`: identidade visual, layout responsivo e estilos da página de produto
 - `script.js`: menu mobile e links de contato
 - `favicon.svg`: ícone alinhado à identidade visual
 - `robots.txt` e `sitemap.xml`: orientação de rastreamento e indexação

@@ -39,12 +39,12 @@ const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
 
-// Catálogo público: exibe somente produtos publicados no Supabase.
-// As imagens vêm do bucket público de capas; arquivos digitais permanecem privados.
+// Catálogo público e capa da página do produto usam a mesma origem: Supabase.
 (async function loadPublicProducts() {
   const container = document.querySelector(".product-stack");
+  const detailCover = document.querySelector(".grafana-cover-preview img");
   const cfg = window.INFRAZIA_SUPABASE || {};
-  if (!container || !window.supabase || !cfg.url || !cfg.publishableKey) return;
+  if ((!container && !detailCover) || !window.supabase || !cfg.url || !cfg.publishableKey) return;
 
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const money = cents => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cents || 0) / 100);
@@ -56,8 +56,23 @@ if (year) year.textContent = new Date().getFullYear();
       .eq("status", "published")
       .order("updated_at", { ascending: false });
     if (error) throw error;
-    if (!data || !data.length) return; // Mantém os cards institucionais enquanto não houver produtos publicados.
+    if (!data || !data.length) return;
 
+    // A página do Kit Grafana acompanha automaticamente a capa cadastrada no painel.
+    if (detailCover) {
+      const grafanaProduct = data.find(product =>
+        /grafana/i.test(product.name || "") || /grafana/i.test(product.slug || "")
+      );
+      if (grafanaProduct && grafanaProduct.cover_path) {
+        const coverUrl = client.storage.from("infrazia-covers").getPublicUrl(grafanaProduct.cover_path).data.publicUrl;
+        if (coverUrl) {
+          detailCover.src = coverUrl;
+          detailCover.alt = "Capa de " + (grafanaProduct.name || "Kit Grafana");
+        }
+      }
+    }
+
+    if (!container) return;
     container.innerHTML = data.map(product => {
       const imageUrl = product.cover_path
         ? client.storage.from("infrazia-covers").getPublicUrl(product.cover_path).data.publicUrl

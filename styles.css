@@ -403,3 +403,83 @@ img, svg, video, canvas { max-width: 100%; }
   .store-product-price { font-size:14px; margin:9px 0; }
   .store-product-copy .store-buy-button { padding:9px 13px; font-size:12px; }
 }
+
+
+/* Layout final dos cards do catálogo: proporção equilibrada e ação compacta */
+.product-stack .store-product-card {
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  min-height: 0;
+}
+.product-stack .store-product-card > .store-product-image {
+  display: block;
+  width: 156px;
+  height: 156px;
+  max-width: none;
+  min-width: 0;
+  flex: none;
+  padding: 5px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #111923;
+}
+.product-stack .store-product-card > .store-product-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  gap: 5px;
+}
+.product-stack .store-product-copy h3 {
+  margin: 3px 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.product-stack .store-product-copy p {
+  margin: 0;
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.product-stack .store-product-copy .store-product-price {
+  margin: 5px 0;
+  font-size: 15px;
+}
+.product-stack .store-product-copy .store-buy-button {
+  display: inline-flex;
+  align-self: flex-start;
+  width: auto;
+  min-height: 0;
+  margin: 4px 0 0;
+  padding: 9px 16px;
+  font-size: 12px;
+  line-height: 1.2;
+  gap: 8px;
+}
+.product-stack .store-product-card > .product-arrow {
+  display: none;
+}
+@media (max-width: 680px) {
+  .product-stack .store-product-card {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 13px;
+    padding: 12px;
+  }
+  .product-stack .store-product-card > .store-product-image {
+    width: 112px;
+    height: 112px;
+    padding: 3px;
+  }
+  .product-stack .store-product-copy h3 { font-size: 14px; }
+  .product-stack .store-product-copy p { font-size: 11px; }
+  .product-stack .store-product-copy .store-product-price { font-size: 13px; }
+  .product-stack .store-product-copy .store-buy-button {
+    padding: 8px 12px;
+    font-size: 11px;
+  }
+}

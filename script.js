@@ -39,6 +39,34 @@ const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
 
+// Faixa animada do topo: palavras + capas dos produtos publicados.
+const tickerTrack = document.querySelector(".ticker-track");
+const tickerBaseMarkup = tickerTrack ? tickerTrack.innerHTML : "";
+
+function renderProductTicker(products = []) {
+  if (!tickerTrack) return;
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const coverItems = products
+    .filter(product => product.status === "published" && product.cover_path)
+    .map(product => {
+      const coverUrl = window.__infraziaSupabaseClient
+        ? window.__infraziaSupabaseClient.storage.from("infrazia-covers").getPublicUrl(product.cover_path).data.publicUrl
+        : "";
+      if (!coverUrl) return "";
+      const href = "/produto?id=" + encodeURIComponent(product.id);
+      return '<a class="ticker-product" href="' + safe(href) + '" aria-label="Ver produto ' + safe(product.name) + '">' +
+        '<img src="' + safe(coverUrl) + '" alt="" loading="eager" decoding="async">' +
+        '<span>' + safe(product.name) + '</span><b aria-hidden="true">↗</b></a>';
+    }).join("");
+  const content = tickerBaseMarkup + coverItems;
+  tickerTrack.innerHTML =
+    '<div class="ticker-group">' + content + '</div>' +
+    '<div class="ticker-group" aria-hidden="true" inert>' + content + '</div>';
+}
+
+// A faixa continua animada mesmo quando o catálogo ainda está vazio ou indisponível.
+renderProductTicker();
+
 // Catálogo público e capa da página do produto usam a mesma origem: Supabase.
 (async function loadPublicProducts() {
   const container = document.querySelector(".product-stack");
@@ -49,13 +77,13 @@ if (year) year.textContent = new Date().getFullYear();
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const money = cents => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cents || 0) / 100);
   try {
-    const client = window.supabase.createClient(cfg.url, cfg.publishableKey);
+    const client = window.supabase.createClient(cfg.url, cfg.publishableKey);\n    window.__infraziaSupabaseClient = client;
     const { data, error } = await client
       .from("products")
       .select("id,name,slug,short_description,description,price_cents,category,cover_path")
       .eq("status", "published")
       .order("updated_at", { ascending: false });
-    if (error) throw error;
+    if (error) throw error;\n    renderProductTicker(data || []);
     if (!data || !data.length) {
       if (container) container.innerHTML = '<article class="product-card"><div class="product-card-icon">⌁</div><div><span class="product-status">CATÁLOGO INFRAZIA</span><h3>Novos produtos em breve.</h3><p>Estamos preparando novidades para você.</p></div></article>';
       if (detailCover) {

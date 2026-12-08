@@ -262,7 +262,8 @@
     const {data:{session}}=await client.auth.getSession();
     if(!session) throw new Error("Sua sessão expirou. Entre novamente.");
     const response=await fetch("/api/admin-analytics",{
-      headers:{Authorization:"Bearer "+session.access_token,"x-supabase-apikey":cfg.publishableKey}
+      headers:{Authorization:"Bearer "+session.access_token,"x-supabase-apikey":cfg.publishableKey},
+      signal: AbortSignal.timeout(20000)
     });
     const data=await response.json();
     if(!response.ok) throw new Error(data.error||"Falha ao consultar analytics.");
@@ -317,7 +318,23 @@
   });
   el("logout-button").addEventListener("click",async()=>{await client.auth.signOut();showLogin("Você saiu do painel.");});
   document.querySelectorAll(".side-link[data-section]").forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.section)));
-  el("analytics-refresh").addEventListener("click",()=>loadAnalytics().catch(e=>setMessage(el("analytics-message"),e.message)) );
+  el("analytics-refresh").addEventListener("click", async () => {
+    const button = el("analytics-refresh");
+    if (button.disabled) return;
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "↻ Atualizando...";
+    setMessage(el("analytics-message"), "Solicitando atualização dos indicadores...", true);
+    try {
+      await loadAnalytics();
+    } catch (error) {
+      console.error("INFRAZIA: falha ao atualizar Analytics", error);
+      setMessage(el("analytics-message"), error.message || "Não foi possível atualizar os indicadores.");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  });
   el("new-product-button").addEventListener("click",openNewProduct);
   el("close-dialog").addEventListener("click",()=>dialog.close());
   el("cancel-product").addEventListener("click",()=>dialog.close());

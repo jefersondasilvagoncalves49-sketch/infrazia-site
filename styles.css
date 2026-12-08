@@ -801,3 +801,60 @@ img, svg, video, canvas { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none; }
 }
+
+
+/* Identidade animada do hero: movimento sutil, sem competir com o conteúdo */
+.hero-art .core {
+  animation: infrazia-core-breathe 5.5s ease-in-out infinite;
+  transform-origin: center;
+}
+.hero-art .core-inner {
+  animation: infrazia-core-inner-glow 5.5s ease-in-out infinite;
+}
+.hero-art .core-symbol {
+  animation: infrazia-symbol-light 4.2s ease-in-out infinite;
+}
+.hero-art .orbit-a { animation: infrazia-orbit-a 34s linear infinite; }
+.hero-art .orbit-b { animation: infrazia-orbit-b 46s linear infinite; }
+.hero-art .orbit-c { animation: infrazia-orbit-c 40s linear infinite; }
+.hero-art .node { animation: infrazia-node-pulse 3.8s ease-in-out infinite; }
+.hero-art .node-two { animation-delay: .8s; }
+.hero-art .node-three { animation-delay: 1.6s; }
+.hero-art .node-four { animation-delay: 2.4s; }
+.hero-art .art-tag { animation: infrazia-tag-float 6s ease-in-out infinite; }
+.hero-art .tag-bottom { animation-delay: -3s; }
+
+@keyframes infrazia-core-breathe {
+  0%, 100% { box-shadow: 0 0 0 12px rgba(111,147,181,.055), 0 0 58px rgba(77,139,194,.16), inset 0 0 30px rgba(166,218,239,.08); }
+  50% { box-shadow: 0 0 0 16px rgba(111,147,181,.075), 0 0 88px rgba(77,155,210,.28), inset 0 0 42px rgba(166,218,239,.15); }
+}
+@keyframes infrazia-core-inner-glow {
+  0%, 100% { border-color: rgba(185,215,235,.25); }
+  50% { border-color: rgba(125,211,239,.62); }
+}
+@keyframes infrazia-symbol-light {
+  0%, 100% { color: #f0f6fb; text-shadow: 0 0 16px rgba(135,208,232,.28); }
+  50% { color: #ffffff; text-shadow: 0 0 30px rgba(105,213,237,.72), 0 0 55px rgba(57,133,246,.24); }
+}
+@keyframes infrazia-orbit-a { to { transform: rotate(335deg); } }
+@keyframes infrazia-orbit-b { to { transform: rotate(396deg); } }
+@keyframes infrazia-orbit-c { to { transform: rotate(425deg); } }
+@keyframes infrazia-node-pulse {
+  0%, 100% { opacity: .55; box-shadow: 0 0 10px 2px rgba(105,213,237,.2); }
+  50% { opacity: 1; box-shadow: 0 0 20px 5px rgba(105,213,237,.48); }
+}
+@keyframes infrazia-tag-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-art .core,
+  .hero-art .core-inner,
+  .hero-art .core-symbol,
+  .hero-art .orbit,
+  .hero-art .node,
+  .hero-art .art-tag {
+    animation: none !important;
+    translate: none;
+  }
+}

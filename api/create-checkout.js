@@ -36,6 +36,17 @@ module.exports = async function handler(req, res) {
     const order = inserted && inserted[0];
     if (!order) throw new Error("Não foi possível registrar o pedido.");
 
+    await sb("/rest/v1/order_items", {
+      method:"POST",
+      body:JSON.stringify([{
+        order_id:order.id,
+        product_id:product.id,
+        product_name:product.name,
+        unit_price_cents:product.price_cents,
+        quantity:1
+      }])
+    });
+
     const origin = "https://" + req.headers.host;
     const payload = {
       items:[{quantity:1, price:product.price_cents, description:product.name}],

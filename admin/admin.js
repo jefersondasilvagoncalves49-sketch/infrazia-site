@@ -285,6 +285,7 @@
     renderRankList("analytics-products",data.products,"Nenhuma visualização de produto registrada.");
     renderRankList("analytics-sources",data.sources,"Nenhuma campanha identificada por UTM.");
     renderRankList("analytics-pages",data.pages,"Nenhuma página registrada.");
+    renderRankList("analytics-devices",data.devices,"Ainda não há dados de dispositivos.");
     setMessage(message,"Dados atualizados. Período: últimos 30 dias.",true);
   }
 

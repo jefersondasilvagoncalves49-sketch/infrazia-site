@@ -50,7 +50,7 @@ module.exports = async function handler(req, res) {
     const pages=group(ev.filter(x=>x.event_name==="page_view"),"page_path",8);
     const sessionRows = [...new Map(ev.map(row=>[row.visitor_id,row])).values()];
     const sources=group(sessionRows.map(row=>({...row,source:row.utm_source || (row.referrer ? (()=>{try{return new URL(row.referrer).hostname;}catch{return "Origem externa";}})() : "Acesso direto")})),"source",8);
-    const devices=group(ev,"device_type",4);
+    const devices=group(sessionRows,"device_type",4);
     return send(res,200,{
       period_days:30,
       visitors_today:unique(ev.filter(x=>x.created_at>=today)),

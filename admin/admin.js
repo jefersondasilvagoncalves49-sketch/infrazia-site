@@ -121,7 +121,39 @@
     el("product-price").value = (p.price_cents/100).toFixed(2);
     el("product-category").value = p.category || "";
     el("product-status").value = p.status;
+    const coverPreview = el("current-cover-preview");
+    const removeCoverButton = el("remove-cover-button");
+    if (p.cover_path) {
+      coverPreview.src = client.storage.from("infrazia-covers").getPublicUrl(p.cover_path).data.publicUrl;
+      coverPreview.hidden = false;
+      removeCoverButton.hidden = false;
+    } else {
+      coverPreview.removeAttribute("src");
+      coverPreview.hidden = true;
+      removeCoverButton.hidden = true;
+    }
     dialog.showModal();
+  }
+  async function removeProductCover() {
+    const id = el("product-id").value;
+    const product = currentProducts.find(p => p.id === id);
+    if (!product || !product.cover_path) return;
+    if (!confirm('Remover a capa atual de "' + product.name + '"? A imagem será removida do Storage e do cadastro deste produto.')) return;
+    const button = el("remove-cover-button");
+    button.disabled = true;
+    try {
+      const {error: storageError} = await client.storage.from("infrazia-covers").remove([product.cover_path]);
+      if (storageError) throw storageError;
+      const {error: updateError} = await client.from("products").update({cover_path:null,updated_at:new Date().toISOString()}).eq("id",id);
+      if (updateError) throw updateError;
+      await loadProducts();
+      dialog.close();
+      setMessage(dashboardMessage,"Capa removida do produto e do armazenamento.",true);
+    } catch (error) {
+      setMessage(el("form-message"),"Não foi possível remover a capa: " + (error.message || "erro desconhecido"));
+    } finally {
+      button.disabled = false;
+    }
   }
   async function saveProduct(event) {
     event.preventDefault();
@@ -209,6 +241,7 @@
     if(del)deleteProduct(del.dataset.delete);
   });
   productForm.addEventListener("submit",saveProduct);
+  el("remove-cover-button").addEventListener("click",removeProductCover);
 
   client.auth.getSession().then(async({data,error})=>{
     if(error || !data.session) return showLogin();

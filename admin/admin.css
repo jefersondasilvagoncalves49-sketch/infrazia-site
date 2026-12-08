@@ -191,3 +191,64 @@
     font-size: 23px !important;
   }
 }
+
+
+/* Layout compacto e centralizado — indicadores de Produtos e Analytics */
+#analytics-section .analytics-grid,
+#products-section .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 900px);
+  margin: 0 auto 18px;
+}
+#analytics-section .analytics-grid .stat-card,
+#products-section .stats-grid .stat-card {
+  min-height: 116px !important;
+  padding: 16px 14px !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#analytics-section .analytics-grid .stat-card span,
+#products-section .stats-grid .stat-card span {
+  text-align: center;
+  line-height: 1.4;
+}
+#analytics-section .analytics-grid .stat-card strong,
+#products-section .stats-grid .stat-card strong {
+  margin: 9px 0 5px !important;
+  font-size: 27px !important;
+  text-align: center;
+}
+#analytics-section .analytics-grid .stat-card small,
+#products-section .stats-grid .stat-card small {
+  display: block;
+  text-align: center;
+  line-height: 1.4;
+}
+@media(max-width:900px) {
+  #analytics-section .analytics-grid,
+  #products-section .stats-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    width: min(100%, 620px);
+  }
+}
+@media(max-width:520px) {
+  #analytics-section .analytics-grid,
+  #products-section .stats-grid {
+    gap: 9px;
+    width: 100%;
+  }
+  #analytics-section .analytics-grid .stat-card,
+  #products-section .stats-grid .stat-card {
+    min-height: 108px !important;
+    padding: 13px 9px !important;
+  }
+  #analytics-section .analytics-grid .stat-card strong,
+  #products-section .stats-grid .stat-card strong {
+    font-size: 24px !important;
+  }
+}

@@ -353,3 +353,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 680px) {
   .store-product-image { flex-basis: 58px; width: 58px; height: 58px; }
 }
+
+.grafana-cover-preview { padding: 10px; }
+.grafana-cover-preview img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: contain; border-radius: 4px; }

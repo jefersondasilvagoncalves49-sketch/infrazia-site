@@ -77,13 +77,15 @@ renderProductTicker();
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const money = cents => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cents || 0) / 100);
   try {
-    const client = window.supabase.createClient(cfg.url, cfg.publishableKey);\n    window.__infraziaSupabaseClient = client;
+    const client = window.supabase.createClient(cfg.url, cfg.publishableKey);
+    window.__infraziaSupabaseClient = client;
     const { data, error } = await client
       .from("products")
       .select("id,name,slug,short_description,description,price_cents,category,cover_path")
       .eq("status", "published")
       .order("updated_at", { ascending: false });
-    if (error) throw error;\n    renderProductTicker(data || []);
+    if (error) throw error;
+    renderProductTicker(data || []);
     if (!data || !data.length) {
       if (container) container.innerHTML = '<article class="product-card"><div class="product-card-icon">⌁</div><div><span class="product-status">CATÁLOGO INFRAZIA</span><h3>Novos produtos em breve.</h3><p>Estamos preparando novidades para você.</p></div></article>';
       if (detailCover) {

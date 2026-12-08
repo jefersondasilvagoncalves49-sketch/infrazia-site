@@ -41,7 +41,7 @@
         <p class="product-note">Sem pagamento nesta etapa. Estamos validando o conteúdo antes de abrir as vendas.</p>
       </div>
       <div class="product-preview grafana-cover-preview" aria-label="Capa do Kit Grafana Infraestrutura Essencial">
-        <img src="https://vyuzwsfevdfxptxpaext.supabase.co/storage/v1/object/public/infrazia-covers/covers/e3912dec-6e87-4be4-a7b2-c794906ee551-1000095167.jpg" alt="Capa do Kit Grafana Infraestrutura Essencial" loading="eager">
+        <img id="grafana-product-cover" alt="Capa do Kit Grafana Infraestrutura Essencial" loading="eager">
       </div>
     </section>
     <section class="product-detail-section">
@@ -66,6 +66,32 @@
   <footer class="footer"><div class="section-wrap footer-bottom"><span>© <span id="year"></span> INFRAZIA Technologies. Todos os direitos reservados.</span><a href="/">Voltar ao site principal ↗</a></div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/admin/config.js"></script>
+  <script>
+    (async function loadGrafanaProductCover() {
+      const cfg = window.INFRAZIA_SUPABASE || {};
+      const image = document.getElementById("grafana-product-cover");
+      const preview = image && image.closest(".product-preview");
+      if (!image || !preview || !window.supabase || !cfg.url || !cfg.publishableKey) return;
+      try {
+        const client = window.supabase.createClient(cfg.url, cfg.publishableKey);
+        const {data, error} = await client.from("products")
+          .select("cover_path")
+          .ilike("name", "%Grafana%")
+          .order("updated_at", {ascending:false})
+          .limit(1)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data || !data.cover_path) {
+          preview.hidden = true;
+          return;
+        }
+        image.src = client.storage.from("infrazia-covers").getPublicUrl(data.cover_path).data.publicUrl;
+      } catch (error) {
+        console.error("INFRAZIA: não foi possível carregar a capa do Kit Grafana.", error);
+        preview.hidden = true;
+      }
+    })();
+  </script>
   <script src="/script.js"></script>
 </body>
 </html>

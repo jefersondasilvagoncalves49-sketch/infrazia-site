@@ -911,3 +911,25 @@ img, svg, video, canvas { max-width: 100%; }
   .hero-art .tag-top { right: 4px; }
   .hero-art .tag-bottom { left: 4px; }
 }
+
+
+/* Moldura completa e alinhada das etiquetas do hero */
+.hero-art .art-tag {
+  box-sizing: border-box;
+  border: 1px solid rgba(135, 199, 225, .52);
+  border-radius: 4px;
+  outline: 1px solid rgba(135, 199, 225, .12);
+  outline-offset: 3px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, .22), inset 0 0 14px rgba(105, 190, 220, .045);
+}
+@media (max-width: 680px) {
+  .hero-art { overflow: visible; }
+  .hero-art .tag-top,
+  .hero-art .tag-bottom {
+    left: 12px;
+    right: 12px;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    margin-inline: auto;
+  }
+}

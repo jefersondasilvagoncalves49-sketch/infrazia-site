@@ -35,13 +35,34 @@
       <aside class="sidebar">
         <a class="brand" href="/"><span class="brand-mark">I</span><span><strong>INFRAZIA</strong><small>ADMIN</small></span></a>
         <div class="side-label">GERENCIAMENTO</div>
-        <button class="side-link active" type="button" data-section="products"><span>▦</span> Produtos</button>
+        <button class="side-link active" type="button" data-section="analytics"><span>◫</span> Analytics</button>
+        <button class="side-link" type="button" data-section="products"><span>▦</span> Produtos</button>
         <div class="sidebar-bottom"><span class="secure-dot"></span> Conexão segura <button id="logout-button" class="logout-button" type="button">Sair da conta ↗</button></div>
       </aside>
 
       <div class="main-panel">
         <header class="topbar"><div><span class="eyebrow">INFRAZIA / ADMINISTRAÇÃO</span><h1>Visão geral</h1></div><div class="account-chip"><span class="avatar">I</span><span id="account-email">Administrador</span></div></header>
         <div class="content">
+          <section id="analytics-section" class="admin-section">
+            <div class="welcome-row"><div><h2>Analytics da loja</h2><p>Acompanhe visitas, interesse nos produtos e resultados de vendas.</p></div><button id="analytics-refresh" class="quiet-button" type="button">↻ Atualizar dados</button></div>
+            <div class="analytics-grid">
+              <article class="stat-card"><span>VISITANTES HOJE</span><strong id="an-visitors-today">—</strong><small>Visitantes únicos por sessão</small></article>
+              <article class="stat-card"><span>VISITANTES · 30 DIAS</span><strong id="an-visitors-30d">—</strong><small><b id="an-visitors-now">—</b> nos últimos 5 minutos</small></article>
+              <article class="stat-card"><span>VISUALIZAÇÕES DE PÁGINA</span><strong id="an-page-views">—</strong><small>Últimos 30 dias</small></article>
+              <article class="stat-card"><span>PRODUTOS VISUALIZADOS</span><strong id="an-product-views">—</strong><small>Interesse no catálogo</small></article>
+              <article class="stat-card"><span>VENDAS APROVADAS</span><strong id="an-paid-orders">—</strong><small><b id="an-pending-orders">—</b> pedidos pendentes</small></article>
+              <article class="stat-card"><span>FATURAMENTO · 30 DIAS</span><strong id="an-revenue">—</strong><small id="an-conversion">Conversão —</small></article>
+            </div>
+            <div class="analytics-panels">
+              <section class="panel-card analytics-chart"><div class="panel-heading"><div><h3>Movimento dos últimos 7 dias</h3><p>Visitantes únicos por dia</p></div></div><div id="analytics-daily" class="daily-chart"><p class="empty-cell">Carregando indicadores...</p></div></section>
+              <section class="panel-card"><div class="panel-heading"><div><h3>Produtos mais vistos</h3><p>Interesse no catálogo</p></div></div><div id="analytics-products" class="rank-list"><p class="empty-cell">Carregando...</p></div></section>
+              <section class="panel-card"><div class="panel-heading"><div><h3>Origem dos acessos</h3><p>Campanhas identificadas por UTM</p></div></div><div id="analytics-sources" class="rank-list"><p class="empty-cell">Carregando...</p></div></section>
+              <section class="panel-card"><div class="panel-heading"><div><h3>Páginas mais acessadas</h3><p>Conteúdo que recebe mais visitas</p></div></div><div id="analytics-pages" class="rank-list"><p class="empty-cell">Carregando...</p></div></section>
+            </div>
+            <p class="analytics-privacy">Medição anônima por sessão. A INFRAZIA não registra IP, nome ou e-mail dos visitantes. Os dados começam a ser coletados após a ativação do Analytics.</p>
+            <p id="analytics-message" class="message" role="status"></p>
+          </section>
+          <section id="products-section" class="admin-section" hidden>
           <div class="welcome-row"><div><h2>Seus produtos</h2><p>Cadastre e organize os produtos digitais da loja.</p></div><button id="new-product-button" class="primary-button" type="button">＋ Novo produto</button></div>
           <div class="stats-grid">
             <article class="stat-card"><span>PRODUTOS CADASTRADOS</span><strong id="stat-total">—</strong><small>Total no catálogo</small></article>
@@ -53,6 +74,7 @@
             <div class="table-wrap"><table><thead><tr><th>PRODUTO</th><th>PREÇO</th><th>STATUS</th><th>ATUALIZADO</th><th></th></tr></thead><tbody id="products-body"><tr><td colspan="5" class="empty-cell">Carregando catálogo...</td></tr></tbody></table></div>
           </section>
           <p id="dashboard-message" class="message" role="status"></p>
+          </section>
         </div>
       </div>
     </section>

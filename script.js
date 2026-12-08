@@ -37,3 +37,41 @@ document.querySelectorAll('[data-message]').forEach(link => {
 
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
+
+
+// Catálogo público: exibe somente produtos publicados no Supabase.
+// As imagens vêm do bucket público de capas; arquivos digitais permanecem privados.
+(async function loadPublicProducts() {
+  const container = document.querySelector(".product-stack");
+  const cfg = window.INFRAZIA_SUPABASE || {};
+  if (!container || !window.supabase || !cfg.url || !cfg.publishableKey) return;
+
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = cents => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cents || 0) / 100);
+  try {
+    const client = window.supabase.createClient(cfg.url, cfg.publishableKey);
+    const { data, error } = await client
+      .from("products")
+      .select("id,name,slug,short_description,description,price_cents,category,cover_path")
+      .eq("status", "published")
+      .order("updated_at", { ascending: false });
+    if (error) throw error;
+    if (!data || !data.length) return; // Mantém os cards institucionais enquanto não houver produtos publicados.
+
+    container.innerHTML = data.map(product => {
+      const imageUrl = product.cover_path
+        ? client.storage.from("infrazia-covers").getPublicUrl(product.cover_path).data.publicUrl
+        : "";
+      const image = imageUrl
+        ? '<img class="store-product-image" src="' + escapeHtml(imageUrl) + '" alt="Capa de ' + escapeHtml(product.name) + '" loading="lazy">'
+        : '<div class="product-card-icon" aria-hidden="true">▥</div>';
+      const description = product.short_description || product.description || "Produto digital INFRAZIA.";
+      return '<article class="product-card store-product-card">' + image +
+        '<div class="store-product-copy"><span class="product-status">' + escapeHtml(product.category || "PRODUTO DIGITAL") + '</span>' +
+        '<h3>' + escapeHtml(product.name) + '</h3><p>' + escapeHtml(description) + '</p><strong class="store-product-price">' + money(product.price_cents) + '</strong></div>' +
+        '<span class="product-arrow" aria-hidden="true">↗</span></article>';
+    }).join("");
+  } catch (error) {
+    console.error("INFRAZIA: não foi possível carregar o catálogo público.", error);
+  }
+})();

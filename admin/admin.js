@@ -145,13 +145,14 @@
     const button = el("remove-cover-button");
     button.disabled = true;
     try {
-      const {error: storageError} = await client.storage.from("infrazia-covers").remove([product.cover_path]);
-      if (storageError) throw storageError;
+      const oldPath = product.cover_path;
       const {error: updateError} = await client.from("products").update({cover_path:null,updated_at:new Date().toISOString()}).eq("id",id);
       if (updateError) throw updateError;
+      const {error: storageError} = await client.storage.from("infrazia-covers").remove([oldPath]);
       await loadProducts();
       dialog.close();
-      setMessage(dashboardMessage,"Capa removida do produto e do armazenamento.",true);
+      if (storageError) setMessage(dashboardMessage,"Capa removida do cadastro no banco, mas não foi possível apagar o arquivo do Storage: " + storageError.message);
+      else setMessage(dashboardMessage,"Capa removida do banco e do armazenamento.",true);
     } catch (error) {
       setMessage(el("form-message"),"Não foi possível remover a capa: " + (error.message || "erro desconhecido"));
     } finally {
@@ -187,10 +188,23 @@
         ? await client.from("products").update(payload).eq("id",id)
         : await client.from("products").insert(payload);
       if (result.error) throw result.error;
+
+      // Ao substituir arquivos, limpa as versões antigas somente depois de confirmar o salvamento no banco.
+      const cleanupErrors = [];
+      if (id && coverPath && existing?.cover_path && existing.cover_path !== coverPath) {
+        const {error} = await client.storage.from("infrazia-covers").remove([existing.cover_path]);
+        if (error) cleanupErrors.push("capa antiga: " + error.message);
+      }
+      if (id && downloadPath && existing?.download_path && existing.download_path !== downloadPath) {
+        const {error} = await client.storage.from("infrazia-products").remove([existing.download_path]);
+        if (error) cleanupErrors.push("arquivo antigo: " + error.message);
+      }
       dialog.close();
       resetForm();
       await loadProducts();
-      setMessage(dashboardMessage,"Produto salvo com sucesso.",true);
+      setMessage(dashboardMessage,cleanupErrors.length
+        ? "Produto salvo, mas houve falha ao limpar " + cleanupErrors.join("; ") + "."
+        : "Produto salvo com sucesso. A loja usa os dados atualizados do banco.",!cleanupErrors.length);
     } catch(error) {
       setMessage(el("form-message"),error.message || "Não foi possível salvar o produto.");
     } finally {
@@ -200,11 +214,32 @@
   }
   async function deleteProduct(id) {
     const p = currentProducts.find(item=>item.id===id);
-    if (!p || !confirm('Excluir o produto "'+p.name+'"? Esta ação não pode ser desfeita.')) return;
-    const {error} = await client.from("products").delete().eq("id",id);
-    if (error) { setMessage(dashboardMessage,error.message); return; }
-    await loadProducts();
-    setMessage(dashboardMessage,"Produto excluído.",true);
+    if (!p || !confirm('Excluir definitivamente "'+p.name+'"? O cadastro será removido do banco e os arquivos de capa e download serão apagados do armazenamento. Esta ação não pode ser desfeita.')) return;
+    try {
+      setMessage(dashboardMessage,"Excluindo produto e arquivos...",true);
+      // Primeiro remove o registro: o produto desaparece imediatamente do banco e do catálogo.
+      const {error: dbError} = await client.from("products").delete().eq("id",id);
+      if (dbError) throw dbError;
+
+      // Depois limpa os objetos vinculados. Histórico de pedidos é preservado pela relação ON DELETE SET NULL.
+      const cleanupErrors = [];
+      if (p.cover_path) {
+        const {error} = await client.storage.from("infrazia-covers").remove([p.cover_path]);
+        if (error) cleanupErrors.push("capa: " + error.message);
+      }
+      if (p.download_path) {
+        const {error} = await client.storage.from("infrazia-products").remove([p.download_path]);
+        if (error) cleanupErrors.push("arquivo digital: " + error.message);
+      }
+      await loadProducts();
+      if (cleanupErrors.length) {
+        setMessage(dashboardMessage,"Produto excluído do banco. Atenção: não foi possível apagar " + cleanupErrors.join("; ") + ".",false);
+      } else {
+        setMessage(dashboardMessage,"Produto excluído do banco e arquivos removidos do armazenamento.",true);
+      }
+    } catch(error) {
+      setMessage(dashboardMessage,"Não foi possível excluir o produto: " + (error.message || "erro desconhecido"));
+    }
   }
 
   if (!window.supabase || !hasConfig) {

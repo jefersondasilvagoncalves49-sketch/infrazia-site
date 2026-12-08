@@ -43,28 +43,34 @@ if (year) year.textContent = new Date().getFullYear();
 const tickerTrack = document.querySelector(".ticker-track");
 const tickerBaseMarkup = tickerTrack ? tickerTrack.innerHTML : "";
 
-function renderProductTicker(products = []) {
+function renderProductTicker(products = [], client = null) {
   if (!tickerTrack) return;
-  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[c]));
+
   const coverItems = products
-    .filter(product => product.cover_path)
+    .filter(product => product && product.cover_path && product.id)
     .map(product => {
-      const coverUrl = window.__infraziaSupabaseClient
-        ? window.__infraziaSupabaseClient.storage.from("infrazia-covers").getPublicUrl(product.cover_path).data.publicUrl
+      const coverUrl = client
+        ? client.storage.from("infrazia-covers").getPublicUrl(product.cover_path).data.publicUrl
         : "";
       if (!coverUrl) return "";
+
       const href = "/produto?id=" + encodeURIComponent(product.id);
       return '<a class="ticker-product" href="' + safe(href) + '" aria-label="Ver produto ' + safe(product.name) + '">' +
-        '<img src="' + safe(coverUrl) + '" alt="" loading="eager" decoding="async">' +
+        '<img src="' + safe(coverUrl) + '" alt="Capa de ' + safe(product.name) + '" loading="eager" decoding="async">' +
         '<span>' + safe(product.name) + '</span><b aria-hidden="true">↗</b></a>';
     }).join("");
+
   const content = tickerBaseMarkup + coverItems;
   tickerTrack.innerHTML =
     '<div class="ticker-group">' + content + '</div>' +
     '<div class="ticker-group" aria-hidden="true" inert>' + content + '</div>';
 }
 
-// A faixa continua animada mesmo quando o catálogo ainda está vazio ou indisponível.
+// Mantém a faixa inicial visível enquanto o catálogo público é consultado.
 renderProductTicker();
 
 // Catálogo público e capa da página do produto usam a mesma origem: Supabase.
@@ -85,7 +91,7 @@ renderProductTicker();
       .eq("status", "published")
       .order("updated_at", { ascending: false });
     if (error) throw error;
-    renderProductTicker(data || []);
+    renderProductTicker(data || [], client);
     if (!data || !data.length) {
       if (container) container.innerHTML = '<article class="product-card"><div class="product-card-icon">⌁</div><div><span class="product-status">CATÁLOGO INFRAZIA</span><h3>Novos produtos em breve.</h3><p>Estamos preparando novidades para você.</p></div></article>';
       if (detailCover) {

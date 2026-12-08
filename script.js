@@ -92,7 +92,8 @@ if (year) year.textContent = new Date().getFullYear();
         ? '<img class="store-product-image" src="' + escapeHtml(imageUrl) + '" alt="Capa de ' + escapeHtml(product.name) + '" loading="lazy">'
         : '<div class="product-card-icon" aria-hidden="true">▥</div>';
       const description = product.short_description || product.description || "Produto digital INFRAZIA.";
-      const isGrafana = /grafana/i.test(product.name || "") || /grafana/i.test(product.slug || "");
+      const grafanaText = [product.name, product.slug, product.category, product.short_description, product.description].filter(Boolean).join(" ");
+      const isGrafana = /grafana/i.test(grafanaText);
       const detailHref = isGrafana ? "/grafana-infraestrutura-kit" : "https://wa.me/5514996356322?text=" + encodeURIComponent("Olá! Tenho interesse no produto " + product.name + " da INFRAZIA.");
       const actionLabel = isGrafana ? "Comprar" : "Consultar produto";
       return '<article class="product-card store-product-card" data-category="' + escapeHtml(product.category || "Produto digital") + '">' + image +

@@ -2,7 +2,7 @@
 -- Os visitantes recebem um identificador aleatório de sessão; não armazenamos IP, nome ou e-mail.
 create table if not exists public.site_events (
   id uuid primary key default gen_random_uuid(),
-  event_name text not null check (event_name in ('page_view','product_view','buy_click')),
+  event_name text not null check (event_name in ('page_view','product_view','buy_click','session_ping')),
   visitor_id text not null,
   page_path text not null,
   product_id uuid null,

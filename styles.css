@@ -25,10 +25,12 @@
 }
 .skip-link:focus { transform: translateY(0); }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
-html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; max-width: 100%; overflow-x: clip; }
 body {
+  width: 100%;
+  max-width: 100%;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);

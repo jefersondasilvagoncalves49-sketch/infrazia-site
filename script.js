@@ -56,7 +56,14 @@ if (year) year.textContent = new Date().getFullYear();
       .eq("status", "published")
       .order("updated_at", { ascending: false });
     if (error) throw error;
-    if (!data || !data.length) return;
+    if (!data || !data.length) {
+      if (container) container.innerHTML = '<article class="product-card"><div class="product-card-icon">⌁</div><div><span class="product-status">CATÁLOGO INFRAZIA</span><h3>Novos produtos em breve.</h3><p>Estamos preparando novidades para você.</p></div></article>';
+      if (detailCover) {
+        const preview = detailCover.closest(".product-preview");
+        if (preview) preview.hidden = true;
+      }
+      return;
+    }
 
     // A página do Kit Grafana acompanha automaticamente a capa cadastrada no painel.
     if (detailCover) {
@@ -81,9 +88,11 @@ if (year) year.textContent = new Date().getFullYear();
         ? '<img class="store-product-image" src="' + escapeHtml(imageUrl) + '" alt="Capa de ' + escapeHtml(product.name) + '" loading="lazy">'
         : '<div class="product-card-icon" aria-hidden="true">▥</div>';
       const description = product.short_description || product.description || "Produto digital INFRAZIA.";
-      return '<article class="product-card store-product-card">' + image +
+      const isGrafana = /grafana/i.test(product.name || "") || /grafana/i.test(product.slug || "");
+      const detailHref = isGrafana ? "/grafana-infraestrutura-kit" : "https://wa.me/5514996356322?text=" + encodeURIComponent("Olá! Tenho interesse no produto " + product.name + " da INFRAZIA.");
+      return '<article class="product-card store-product-card" data-category="' + escapeHtml(product.category || "Produto digital") + '">' + image +
         '<div class="store-product-copy"><span class="product-status">' + escapeHtml(product.category || "PRODUTO DIGITAL") + '</span>' +
-        '<h3>' + escapeHtml(product.name) + '</h3><p>' + escapeHtml(description) + '</p><strong class="store-product-price">' + money(product.price_cents) + '</strong></div>' +
+        '<h3>' + escapeHtml(product.name) + '</h3><p>' + escapeHtml(description) + '</p><strong class="store-product-price">' + money(product.price_cents) + '</strong><a class="text-link" href="' + escapeHtml(detailHref) + '"' + (isGrafana ? '' : ' target="_blank" rel="noopener"') + '>Conhecer produto <span>↗</span></a></div>' +
         '<span class="product-arrow" aria-hidden="true">↗</span></article>';
     }).join("");
   } catch (error) {

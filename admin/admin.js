@@ -20,11 +20,15 @@
   const slugify = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 
   function showLogin(message = "") {
+    const loading = el("auth-loading");
+    if (loading) loading.hidden = true;
     loginView.hidden = false;
     dashboardView.hidden = true;
     loginMessage.textContent = message;
   }
   function showDashboard(email) {
+    const loading = el("auth-loading");
+    if (loading) loading.hidden = true;
     loginView.hidden = true;
     dashboardView.hidden = false;
     el("account-email").textContent = email || "Administrador";
@@ -256,17 +260,7 @@
     if(!rows||!rows.length){node.innerHTML='<p class="empty-cell">'+empty+'</p>';return;}
     node.innerHTML=rows.map(row=>'<div class="rank-row"><span class="rank-name" title="'+escapeHtml(row.name)+'">'+escapeHtml(row.name)+'</span><strong class="rank-value">'+fmtNumber(row.value)+'</strong></div>').join("");
   }
-  async function loadAnalytics() {
-    const message=el("analytics-message");
-    setMessage(message,"Atualizando indicadores...",true);
-    const {data:{session}}=await client.auth.getSession();
-    if(!session) throw new Error("Sua sessão expirou. Entre novamente.");
-    const response=await fetch("/api/admin-analytics",{
-      headers:{Authorization:"Bearer "+session.access_token,"x-supabase-apikey":cfg.publishableKey},
-      signal: AbortSignal.timeout(20000)
-    });
-    const data=await response.json();
-    if(!response.ok) throw new Error(data.error||"Falha ao consultar analytics.");
+  function renderAnalyticsData(data) {
     el("an-visitors-today").textContent=fmtNumber(data.visitors_today);
     el("an-visitors-30d").textContent=fmtNumber(data.visitors_30d);
     el("an-bot-visitors").textContent=fmtNumber(data.bot_visitors_30d);
@@ -297,6 +291,41 @@
     renderRankList("analytics-states",stateRows(data.states),"Localização ainda não disponível.");
     renderRankList("analytics-cities",data.cities,"Localização ainda não disponível.");
     renderRankList("analytics-bots",data.bots,"Nenhum bot identificado neste período.");
+
+  }
+
+  function restoreAnalyticsCache() {
+    try {
+      const raw = localStorage.getItem("infrazia_admin_analytics_cache");
+      if (!raw) return false;
+      const cached = JSON.parse(raw);
+      if (!cached || !cached.data || Date.now() - Number(cached.savedAt || 0) > 7*24*60*60*1000) return false;
+      renderAnalyticsData(cached.data);
+      setMessage(el("analytics-message"),"Exibindo os últimos indicadores salvos enquanto atualizamos os dados.",true);
+      return true;
+    } catch (error) {
+      console.warn("INFRAZIA: não foi possível restaurar o cache de Analytics.",error);
+      return false;
+    }
+  }
+
+  async function loadAnalytics() {
+    const message=el("analytics-message");
+    setMessage(message,"Atualizando indicadores...",true);
+    const {data:{session}}=await client.auth.getSession();
+    if(!session) throw new Error("Sua sessão expirou. Entre novamente.");
+    const response=await fetch("/api/admin-analytics",{
+      headers:{Authorization:"Bearer "+session.access_token,"x-supabase-apikey":cfg.publishableKey},
+      signal: AbortSignal.timeout(20000)
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"Falha ao consultar analytics.");
+    renderAnalyticsData(data);
+    try {
+      localStorage.setItem("infrazia_admin_analytics_cache",JSON.stringify({savedAt:Date.now(),data}));
+    } catch (error) {
+      console.warn("INFRAZIA: não foi possível salvar o cache de Analytics.",error);
+    }
     setMessage(message,"Dados atualizados. Período: últimos 30 dias.",true);
   }
 
@@ -306,6 +335,7 @@
     return;
   }
   client = window.supabase.createClient(cfg.url,cfg.publishableKey);
+  restoreAnalyticsCache();
 
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();

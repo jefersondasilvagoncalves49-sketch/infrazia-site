@@ -17,6 +17,9 @@ create index if not exists site_events_created_at_idx on public.site_events (cre
 create index if not exists site_events_event_created_idx on public.site_events (event_name, created_at desc);
 create index if not exists site_events_visitor_created_idx on public.site_events (visitor_id, created_at desc);
 
+alter table public.site_events drop constraint if exists site_events_event_name_check;
+alter table public.site_events add constraint site_events_event_name_check check (event_name in ('page_view','product_view','buy_click','session_ping'));
+
 alter table public.site_events enable row level security;
 revoke all on public.site_events from anon, authenticated;
 grant select, insert on public.site_events to service_role;

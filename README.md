@@ -1,19 +1,19 @@
-# INFRAZIA Technologies — site institucional
+# INFRAZIA — site institucional
 
-Site estático em português, responsivo e preparado para publicação gratuita na Vercel.
+Site institucional estático em português, responsivo e publicado pela integração GitHub + Vercel. Identidade visual em grafite, com detalhes em azul e ciano.
 
 ## Estrutura
 - `index.html`: conteúdo e estrutura da página
 - `styles.css`: identidade visual e layout responsivo
 - `script.js`: menu mobile e links de contato
-- `favicon.svg`: ícone do site
+- `favicon.svg`: ícone alinhado à identidade visual
 - `vercel.json`: configurações básicas de segurança e URLs
 
 ## Publicação na Vercel
 
 O projeto já está conectado ao GitHub e à Vercel. Cada commit na branch `main` dispara uma nova publicação automaticamente.
 
-## Publicar manualmente (se necessário)
+## Publicação manual (somente se necessário)
 1. Extraia o ZIP.
 2. Crie uma conta gratuita em https://vercel.com/.
 3. No painel da Vercel, escolha **Add New → Project**.

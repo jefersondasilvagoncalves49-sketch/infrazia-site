@@ -92,13 +92,10 @@ if (year) year.textContent = new Date().getFullYear();
         ? '<img class="store-product-image" src="' + escapeHtml(imageUrl) + '" alt="Capa de ' + escapeHtml(product.name) + '" loading="lazy">'
         : '<div class="product-card-icon" aria-hidden="true">▥</div>';
       const description = product.short_description || product.description || "Produto digital INFRAZIA.";
-      const grafanaText = [product.name, product.slug, product.category, product.short_description, product.description].filter(Boolean).join(" ");
-      const isGrafana = /grafana|zabbix|template|dashboard|monitoramento|observabilidade/i.test(grafanaText);
-      const detailHref = isGrafana ? "/grafana-infraestrutura-kit" : "https://wa.me/5514996356322?text=" + encodeURIComponent("Olá! Tenho interesse no produto " + product.name + " da INFRAZIA.");
-      const actionLabel = isGrafana ? "Comprar" : "Consultar produto";
+      const detailHref = "/produto?id=" + encodeURIComponent(product.id);
       return '<article class="product-card store-product-card" data-category="' + escapeHtml(product.category || "Produto digital") + '">' + image +
         '<div class="store-product-copy"><span class="product-status">' + escapeHtml(product.category || "PRODUTO DIGITAL") + '</span>' +
-        '<h3>' + escapeHtml(product.name) + '</h3><p>' + escapeHtml(description) + '</p><strong class="store-product-price">' + money(product.price_cents) + '</strong><a class="' + (isGrafana ? 'button button-primary store-buy-button' : 'text-link') + '" href="' + escapeHtml(detailHref) + '"' + (isGrafana ? '' : ' target="_blank" rel="noopener"') + '>' + actionLabel + ' <span>↗</span></a></div>' +
+        '<h3>' + escapeHtml(product.name) + '</h3><p>' + escapeHtml(description) + '</p><strong class="store-product-price">' + money(product.price_cents) + '</strong><a class="button button-primary store-buy-button" href="' + escapeHtml(detailHref) + '">Comprar <span>↗</span></a></div>' +
         '<span class="product-arrow" aria-hidden="true">↗</span></article>';
     }).join("");
   } catch (error) {

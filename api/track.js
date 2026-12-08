@@ -5,7 +5,7 @@ module.exports = async function handler(req, res) {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return send(res, 503, {error:"Analytics não configurado."});
   try {
     const body = req.body || {};
-    const allowed = new Set(["page_view","product_view","buy_click"]);
+    const allowed = new Set(["page_view","product_view","buy_click","session_ping"]);
     const eventName = String(body.event_name || "");
     if (!allowed.has(eventName)) return send(res, 400, {error:"Evento inválido."});
     const visitorId = String(body.visitor_id || "");

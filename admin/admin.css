@@ -252,3 +252,59 @@
     font-size: 24px !important;
   }
 }
+
+
+/* AJUSTE DE EQUILIBRIO — cards alinhados e paineis sem expansao isolada */
+#analytics-section .analytics-grid,
+#products-section .stats-grid {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 20px !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+#analytics-section .analytics-grid .stat-card,
+#products-section .stats-grid .stat-card {
+  min-height: 122px !important;
+  padding: 18px 19px !important;
+  display: block !important;
+  text-align: left !important;
+}
+#analytics-section .analytics-grid .stat-card span,
+#products-section .stats-grid .stat-card span,
+#analytics-section .analytics-grid .stat-card strong,
+#products-section .stats-grid .stat-card strong,
+#analytics-section .analytics-grid .stat-card small,
+#products-section .stats-grid .stat-card small {
+  text-align: left !important;
+}
+#analytics-section .analytics-grid .stat-card strong,
+#products-section .stats-grid .stat-card strong {
+  margin: 12px 0 6px !important;
+  font-size: 28px !important;
+}
+#analytics-section .analytics-panels .analytics-chart {
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+@media(max-width:900px) {
+  #analytics-section .analytics-grid,
+  #products-section .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media(max-width:520px) {
+  #analytics-section .analytics-grid,
+  #products-section .stats-grid {
+    gap: 9px !important;
+  }
+  #analytics-section .analytics-grid .stat-card,
+  #products-section .stats-grid .stat-card {
+    min-height: 112px !important;
+    padding: 14px 12px !important;
+  }
+  #analytics-section .analytics-grid .stat-card strong,
+  #products-section .stats-grid .stat-card strong {
+    font-size: 24px !important;
+  }
+}

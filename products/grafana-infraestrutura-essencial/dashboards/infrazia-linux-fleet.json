@@ -1,0 +1,162 @@
+{
+  "id": null,
+  "uid": "infrazia-linux-fleet",
+  "title": "INFRAZIA | Linux Fleet",
+  "description": "Visão dinâmica da frota Linux: um card por host, agrupando todos os discos SMART descobertos. Cards paginados em grupos de 10 hosts, sem limite fixo de frota.",
+  "tags": [
+    "infrazia",
+    "linux",
+    "fleet",
+    "zabbix",
+    "htmlgraphics"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0,211,255,1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "ds_zabbix",
+        "label": "Zabbix datasource",
+        "type": "datasource",
+        "query": "alexanderzobnin-zabbix-datasource",
+        "refresh": 1,
+        "hide": 0,
+        "options": [],
+        "current": {
+          "selected": true,
+          "text": "Zabbix",
+          "value": ""
+        },
+        "regex": ""
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "gapit-htmlgraphics-panel",
+      "title": "Saúde e hardware complementar por host",
+      "description": "Saúde SMART, desgaste suportado, horas de uso, métricas NVMe e sensores térmicos. Um card por host, sem duplicar métricas do template oficial.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 18
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "$ds_zabbix"
+      },
+      "targets": [
+        {
+          "schema": 12,
+          "queryType": "0",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/INFRAZIA: (SMART health|SMART wear percentage|SMART power-on hours|NVMe critical warning bits|NVMe media errors|NVMe unsafe shutdowns|NVMe temperature|Temperature .*)/"
+          },
+          "macro": {
+            "filter": ""
+          },
+          "functions": [],
+          "trigger": {
+            "filter": ""
+          },
+          "countTriggersBy": "",
+          "tags": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "evaltype": "0",
+          "options": {
+            "count": false,
+            "disableDataAlignment": false,
+            "showDisabledItems": false,
+            "skipEmptyValues": true,
+            "useTrends": "default",
+            "useZabbixValueMapping": false
+          },
+          "table": {
+            "skipEmptyValues": true
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "$ds_zabbix"
+          },
+          "mode": 0,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "options": {
+        "calcsMutation": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull",
+            "last",
+            "first",
+            "firstNotNull",
+            "min",
+            "max",
+            "mean",
+            "sum",
+            "count"
+          ]
+        },
+        "add100Percentage": false,
+        "centerAlignContent": false,
+        "overflow": "auto",
+        "SVGBaseFix": true,
+        "rootCSS": "",
+        "css": "#fleet-root{font-family:Inter,system-ui,sans-serif;color:#e8eef8;background:#071a33;padding:18px;border-radius:14px;min-height:100%;box-sizing:border-box}\n#fleet-root *{box-sizing:border-box}.fleet-head{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}\n.fleet-title{font-size:18px;font-weight:750;letter-spacing:.2px}.fleet-sub{font-size:12px;color:#9eb2cc;margin-top:4px}\n.fleet-stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#102b4e;border:1px solid #21466f;border-radius:10px;padding:8px 12px;min-width:82px}.stat b{display:block;font-size:19px}.stat span{font-size:10px;color:#9eb2cc;text-transform:uppercase;letter-spacing:.6px}\n.fleet-tools{display:flex;gap:8px;align-items:center;margin:12px 0 16px;flex-wrap:wrap}.fleet-search{background:#0c2443;border:1px solid #315477;border-radius:8px;color:#fff;padding:9px 11px;min-width:220px;outline:none}.fleet-search:focus{border-color:#4e95d9}.fleet-meta{font-size:11px;color:#9eb2cc;margin-left:auto}\n.fleet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.disk-card{background:linear-gradient(145deg,#102b4e,#0b203b);border:1px solid #25496f;border-left:4px solid #66809b;border-radius:11px;padding:13px;min-width:0;transition:transform .15s,border-color .15s}.disk-card:hover{transform:translateY(-2px);border-color:#4e95d9}\n.disk-card.ok{border-left-color:#28b779}.disk-card.bad{border-left-color:#e5535d}.disk-card.unknown{border-left-color:#e3a63b}\n.card-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.host{font-weight:700;font-size:13px;overflow-wrap:anywhere}.disk{font-size:11px;color:#9eb2cc;margin-top:7px}\n.pill{font-size:10px;font-weight:750;border-radius:30px;padding:5px 8px;white-space:nowrap}.pill.ok{background:#123e35;color:#75e0b3}.pill.bad{background:#4a202b;color:#ff9ca4}.pill.unknown{background:#49381d;color:#ffd28a}\n.card-foot{font-size:10px;color:#829bb8;margin-top:12px;display:flex;justify-content:space-between;gap:8px}\n.fleet-empty{padding:28px;text-align:center;color:#a8bad0;background:#0c2443;border:1px dashed #315477;border-radius:10px;grid-column:1/-1}\n.fleet-pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px}.fleet-btn{border:1px solid #315477;background:#12345a;color:#e8eef8;border-radius:8px;padding:8px 13px;cursor:pointer}.fleet-btn:disabled{opacity:.35;cursor:not-allowed}.fleet-page{font-size:12px;color:#a8bad0}\n@media(max-width:600px){#fleet-root{padding:11px}.fleet-grid{grid-template-columns:1fr}.fleet-search{width:100%;min-width:0}.fleet-meta{width:100%;margin-left:0}}",
+        "html": "<section id=\"fleet-root\">\n  <header class=\"fleet-head\">\n    <div><div class=\"fleet-title\">INFRAZIA · Linux Fleet</div><div class=\"fleet-sub\">Saúde SMART e telemetria complementar de hardware por host</div></div>\n    <div class=\"fleet-stats\">\n      <div class=\"stat\"><b id=\"fleet-total\">—</b><span>Hosts</span></div>\n      <div class=\"stat\"><b id=\"fleet-ok\">—</b><span>Saudáveis</span></div>\n      <div class=\"stat\"><b id=\"fleet-bad\">—</b><span>Falha</span></div>\n      <div class=\"stat\"><b id=\"fleet-unknown\">—</b><span>Indefinidos</span></div>\n    </div>\n  </header>\n  <div class=\"fleet-tools\"><input id=\"fleet-search\" class=\"fleet-search\" type=\"search\" placeholder=\"Filtrar host ou disco…\"><span id=\"fleet-meta\" class=\"fleet-meta\">Aguardando dados do Zabbix</span></div>\n  <div id=\"fleet-grid\" class=\"fleet-grid\"><div class=\"fleet-empty\">Aguardando itens SMART health…</div></div>\n  <nav class=\"fleet-pager\"><button id=\"fleet-prev\" class=\"fleet-btn\" type=\"button\">Anterior</button><span id=\"fleet-page\" class=\"fleet-page\">Página 1</span><button id=\"fleet-next\" class=\"fleet-btn\" type=\"button\">Próxima</button></nav>\n</section>",
+        "renderOnMount": true,
+        "dynamicData": false,
+        "dynamicHtmlGraphics": false,
+        "dynamicFieldDisplayValues": false,
+        "dynamicProps": false,
+        "panelupdateOnMount": true,
+        "onInitOnResize": false,
+        "onInit": "const root=htmlNode; const search=root.querySelector('#fleet-search'); const prev=root.querySelector('#fleet-prev'); const next=root.querySelector('#fleet-next');\nif(!root.__infraziaBound){root.__infraziaBound=true;root.__fleetPage=0;root.__fleetRows=[];\nconst draw=()=>{const q=(search.value||'').trim().toLowerCase();const rows=root.__fleetRows.filter(x=>(x.host+' '+x.disks.map(d=>d.name).join(' ')).toLowerCase().includes(q));const pageSize=10;const pages=Math.max(1,Math.ceil(rows.length/pageSize));root.__fleetPage=Math.min(root.__fleetPage,pages-1);const start=root.__fleetPage*pageSize;const slice=rows.slice(start,start+pageSize);const grid=root.querySelector('#fleet-grid');grid.replaceChildren();\nif(!slice.length){const e=document.createElement('div');e.className='fleet-empty';e.textContent=root.__fleetRows.length?'Nenhum resultado para este filtro.':'Nenhuma métrica INFRAZIA recebida. Verifique LLD, template e datasource.';grid.appendChild(e);}\nslice.forEach(x=>{const card=document.createElement('article');card.className='disk-card '+x.state;const top=document.createElement('div');top.className='card-top';const host=document.createElement('div');host.className='host';host.textContent=x.host;const pill=document.createElement('span');pill.className='pill '+x.state;pill.textContent=x.label;top.append(host,pill);\nconst summary=document.createElement('div');summary.className='disk';summary.textContent=x.disks.length+' disco(s) · '+x.sensors.length+' sensor(es) térmico(s)';\nconst details=document.createElement('div');details.className='card-foot';details.style.display='block';\nx.disks.forEach(d=>{const section=document.createElement('div');section.style.marginTop='9px';section.style.paddingTop='7px';section.style.borderTop='1px solid #25496f';const name=document.createElement('strong');name.textContent=d.name+' · '+d.label;name.style.color=d.state==='bad'?'#ff9ca4':(d.state==='ok'?'#75e0b3':'#ffd28a');section.appendChild(name);\nconst metrics=[['Desgaste',d.wear===null?'—':d.wear+'%'],['Horas ligadas',d.hours===null?'—':d.hours.toLocaleString('pt-BR')+' h'],['Temp. NVMe',d.nvmeTemp===null?'—':d.nvmeTemp+' °C'],['Aviso crítico',d.critical===null?'—':String(d.critical)],['Erros de mídia',d.mediaErrors===null?'—':d.mediaErrors.toLocaleString('pt-BR')],['Deslig. inseguros',d.unsafeShutdowns===null?'—':d.unsafeShutdowns.toLocaleString('pt-BR')]];\nconst line=document.createElement('div');line.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin-top:6px;color:#a8bad0';metrics.forEach(([k,v])=>{const cell=document.createElement('div');cell.textContent=k+': '+v;line.appendChild(cell);});section.appendChild(line);details.appendChild(section);});\nif(x.sensors.length){const sh=document.createElement('div');sh.style.marginTop='9px';sh.style.paddingTop='7px';sh.style.borderTop='1px solid #25496f';const st=document.createElement('strong');st.textContent='Sensores térmicos';sh.appendChild(st);x.sensors.forEach(s=>{const l=document.createElement('div');l.textContent=s.name+': '+(s.value===null?'indisponível':s.value+' °C');l.style.marginTop='4px';l.style.color='#a8bad0';sh.appendChild(l);});details.appendChild(sh);}\ncard.append(top,summary,details);grid.appendChild(card);});\nroot.querySelector('#fleet-total').textContent=String(root.__fleetRows.length);root.querySelector('#fleet-ok').textContent=String(root.__fleetRows.filter(x=>x.state==='ok').length);root.querySelector('#fleet-bad').textContent=String(root.__fleetRows.filter(x=>x.state==='bad').length);root.querySelector('#fleet-unknown').textContent=String(root.__fleetRows.filter(x=>x.state==='unknown').length);root.querySelector('#fleet-meta').textContent=rows.length+' host(s) · 10 por página';root.querySelector('#fleet-page').textContent='Página '+(root.__fleetPage+1)+' de '+pages;prev.disabled=root.__fleetPage===0;next.disabled=root.__fleetPage>=pages-1;};\nsearch.addEventListener('input',()=>{root.__fleetPage=0;draw();});prev.addEventListener('click',()=>{root.__fleetPage=Math.max(0,root.__fleetPage-1);draw();});next.addEventListener('click',()=>{root.__fleetPage++;draw();});root.__fleetDraw=draw;}",
+        "onRender": "const root = htmlNode;\nconst frames = (data && data.series) ? data.series : [];\nconst getValues = field => { if (!field || !field.values) return []; const v=field.values; if(Array.isArray(v)) return v; if(typeof v.toArray==='function') return v.toArray(); const out=[]; for(let i=0;i<(v.length||0);i++) out.push(typeof v.get==='function'?v.get(i):v[i]); return out; };\nconst getLast = field => { if(!field) return null; const c=field.state&&field.state.calcs&&field.state.calcs.last; if(c!==undefined&&c!==null) return c; const a=getValues(field); return a.length?a[a.length-1]:null; };\nconst hosts=new Map();\nconst num = v => { if(v===null||v===undefined||v==='') return null; const n=Number(v); return Number.isFinite(n)?n:null; };\nconst getHost = name => { if(!hosts.has(name)) hosts.set(name,{host:name,disks:new Map(),sensors:[],state:'ok',label:'SAUDÁVEL'}); return hosts.get(name); };\nconst getDisk = (h,name) => { if(!h.disks.has(name)) h.disks.set(name,{name,state:'unknown',label:'SMART não informado',wear:null,hours:null,nvmeTemp:null,critical:null,mediaErrors:null,unsafeShutdowns:null}); return h.disks.get(name); };\nframes.forEach(frame=>{\n const fields=frame.fields||[]; const vf=fields.find(f=>f.type==='string'||f.type==='number'||f.name==='Value')||fields[fields.length-1]; if(!vf)return;\n const raw=getLast(vf); const labels=Object.assign({},frame.labels||{},vf.labels||{}); const title=String(frame.name||'');\n const host=String(labels.host||labels.Host||title.split(' : ')[0]||title.split(':')[0]||'Host não identificado').trim();\n const item=String(labels.item||labels.Item||title.split(' : ').slice(1).join(' : ')||title).trim(); const lower=item.toLowerCase(); const h=getHost(host);\n let m;\n if((m=item.match(/SMART health\\s+(.+)$/i))){ const d=getDisk(h,m[1].trim()); const v=String(raw??'').trim().toLowerCase(); if(v==='passed'||v==='ok'||v==='healthy'){d.state='ok';d.label='SAUDÁVEL';}else if(v==='failed'){d.state='bad';d.label='FALHA SMART';}else{d.state='unknown';d.label='SMART INDEFINIDO';} return; }\n if((m=item.match(/SMART wear percentage\\s+(.+)$/i))){getDisk(h,m[1].trim()).wear=num(raw);return;}\n if((m=item.match(/SMART power-on hours\\s+(.+)$/i))){getDisk(h,m[1].trim()).hours=num(raw);return;}\n if((m=item.match(/NVMe critical warning bits\\s+(.+)$/i))){getDisk(h,m[1].trim()).critical=num(raw);return;}\n if((m=item.match(/NVMe media errors\\s+(.+)$/i))){getDisk(h,m[1].trim()).mediaErrors=num(raw);return;}\n if((m=item.match(/NVMe unsafe shutdowns\\s+(.+)$/i))){getDisk(h,m[1].trim()).unsafeShutdowns=num(raw);return;}\n if((m=item.match(/NVMe temperature\\s+(.+)$/i))){getDisk(h,m[1].trim()).nvmeTemp=num(raw);return;}\n if((m=item.match(/INFRAZIA: Temperature\\s+(.+)$/i))){h.sensors.push({name:m[1].trim(),value:num(raw)});}\n});\nconst rows=Array.from(hosts.values()).map(h=>{\n const disks=Array.from(h.disks.values());\n if(disks.some(d=>d.state==='bad')){h.state='bad';h.label='FALHA SMART';}\n else if(!disks.length||disks.some(d=>d.state==='unknown')){h.state='unknown';h.label='INDEFINIDO';}\n h.disks=disks.sort((a,b)=>a.name.localeCompare(b.name)); h.sensors.sort((a,b)=>a.name.localeCompare(b.name)); return h;\n}).sort((a,b)=>a.host.localeCompare(b.host));\nroot.__fleetRows=rows;\nif(root.__fleetDraw) root.__fleetDraw();"
+      },
+      "pluginVersion": "2.2.3"
+    }
+  ]
+}

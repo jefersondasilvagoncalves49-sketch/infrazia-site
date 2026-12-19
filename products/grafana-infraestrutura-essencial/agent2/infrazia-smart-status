@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Restricted, read-only SMART query helper for Zabbix Agent 2."""
+from __future__ import annotations
+
+import json
+import re
+import stat
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+SMARTCTL = "/usr/sbin/smartctl"
+DEVICE_RE = re.compile(r"(?:sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+)\Z")
+TIMEOUT = 10
+
+
+def has_useful_smart_payload(payload: dict[str, Any]) -> bool:
+    """Reject empty or metadata-only SMART responses."""
+    smart_status = payload.get("smart_status")
+    if isinstance(smart_status, dict) and isinstance(smart_status.get("passed"), bool):
+        return True
+
+    ata_payload = payload.get("ata_smart_attributes")
+    ata_table = ata_payload.get("table", []) if isinstance(ata_payload, dict) else []
+    if isinstance(ata_table, list) and any(
+        isinstance(item, dict)
+        and item.get("id") is not None
+        and isinstance(item.get("raw"), dict)
+        and isinstance(item["raw"].get("value"), (int, float))
+        and not isinstance(item["raw"].get("value"), bool)
+        for item in ata_table
+    ):
+        return True
+
+    nvme_log = payload.get("nvme_smart_health_information_log")
+    fields = (
+        "critical_warning", "temperature", "available_spare",
+        "available_spare_threshold", "percentage_used", "power_on_hours",
+        "media_errors", "unsafe_shutdowns", "num_err_log_entries",
+    )
+    return isinstance(nvme_log, dict) and any(
+        isinstance(nvme_log.get(key), (int, float))
+        and not isinstance(nvme_log.get(key), bool)
+        for key in fields
+    )
+
+
+def emit(status: str, payload: dict[str, Any] | None = None, message: str | None = None) -> int:
+    result: dict[str, Any] = {"infrazia_status": status}
+    if payload:
+        result.update(payload)
+    if message:
+        result["message"] = message
+    print(json.dumps(result, separators=(",", ":"), ensure_ascii=True))
+    return 0 if status == "available" else 1
+
+
+def main() -> int:
+    if len(sys.argv) != 2 or not DEVICE_RE.fullmatch(sys.argv[1]):
+        return emit("unsupported", message="invalid_device_name")
+
+    device_name = sys.argv[1]
+    device = Path("/dev") / device_name
+    try:
+        if not stat.S_ISBLK(device.stat().st_mode):
+            return emit("not_present", message="not_a_block_device")
+    except FileNotFoundError:
+        return emit("not_present", message="device_not_found")
+    except PermissionError:
+        return emit("permission_denied", message="device_stat_denied")
+    except OSError:
+        return emit("read_error", message="device_stat_error")
+
+    try:
+        proc = subprocess.run(
+            [SMARTCTL, "-j", "-a", str(device)],
+            text=True,
+            capture_output=True,
+            timeout=TIMEOUT,
+            check=False,
+        )
+    except FileNotFoundError:
+        return emit("not_installed", message="smartctl_not_found")
+    except subprocess.TimeoutExpired:
+        return emit("read_error", message="smartctl_timeout")
+    except OSError:
+        return emit("read_error", message="smartctl_execution_error")
+
+    try:
+        raw = json.loads(proc.stdout)
+    except (ValueError, TypeError):
+        return emit("unsupported" if proc.returncode == 2 else "read_error",
+                    message="smartctl_returned_no_json")
+
+    if not isinstance(raw, dict):
+        return emit("read_error", message="invalid_smartctl_json")
+
+    smart_status = raw.get("smart_status")
+    if not has_useful_smart_payload(raw):
+        return emit("unsupported", message="no_smart_health_payload")
+
+    # Whitelist fields: never forward serial numbers, WWNs, raw identify pages,
+    # logs, or unrelated device/application metadata.
+    smartctl_meta = raw.get("smartctl")
+    safe: dict[str, Any] = {
+        "smartctl": {"exit_status": smartctl_meta.get("exit_status") if isinstance(smartctl_meta, dict) else None},
+    }
+
+    smart_support = raw.get("smart_support")
+    if isinstance(smart_support, dict):
+        safe["smart_support"] = {
+            key: smart_support[key]
+            for key in ("available", "enabled")
+            if key in smart_support
+        }
+
+    if isinstance(smart_status, dict):
+        safe["smart_status"] = {
+            "passed": smart_status.get("passed")
+        } if "passed" in smart_status else {}
+
+    temperature = raw.get("temperature")
+    if isinstance(temperature, dict) and isinstance(temperature.get("current"), (int, float)):
+        safe["temperature"] = {"current": temperature["current"]}
+
+    if isinstance(ata_table, list):
+        filtered = []
+        for item in ata_table:
+            if not isinstance(item, dict):
+                continue
+            raw_value = item.get("raw", {})
+            filtered.append({
+                "id": item.get("id"),
+                "name": item.get("name"),
+                "value": item.get("value"),
+                "worst": item.get("worst"),
+                "thresh": item.get("thresh"),
+                "raw": {"value": raw_value.get("value")}
+                if isinstance(raw_value, dict) and "value" in raw_value else {},
+            })
+        if filtered:
+            safe["ata_smart_attributes"] = {"table": filtered}
+
+    if isinstance(nvme_log, dict):
+        allowed = (
+            "critical_warning", "temperature", "available_spare",
+            "available_spare_threshold", "percentage_used",
+            "data_units_read", "data_units_written", "power_on_hours",
+            "unsafe_shutdowns", "media_errors", "num_err_log_entries",
+        )
+        safe["nvme_smart_health_information_log"] = {
+            key: nvme_log[key] for key in allowed if key in nvme_log
+        }
+
+    return emit("available", safe)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

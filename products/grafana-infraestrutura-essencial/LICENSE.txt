@@ -1,0 +1,19 @@
+LICENÇA DE USO — KIT GRAFANA INFRAESTRUTURA ESSENCIAL
+INFRAZIA Technologies — versão 1.0.0
+
+Após a confirmação do pagamento, o comprador recebe uma licença não exclusiva, intransferível e limitada a uma organização para instalar e utilizar os arquivos deste pacote em ambientes próprios ou administrados diretamente pelo comprador.
+
+É permitido:
+- importar, configurar e adaptar os dashboards e arquivos para uso interno;
+- manter cópias de segurança para a mesma organização;
+- usar capturas dos dashboards em relatórios internos da organização.
+
+Não é permitido:
+- revender, sublicenciar, publicar ou redistribuir os arquivos originais ou modificados;
+- disponibilizar os arquivos em repositórios públicos ou catálogos de downloads;
+- remover avisos de autoria e licença;
+- apresentar o pacote como produto próprio.
+
+Os plugins Grafana/Zabbix e demais componentes de terceiros são distribuídos por seus respectivos autores e permanecem sujeitos às licenças próprias. Este pacote não inclui esses plugins.
+
+O pacote é fornecido como material digital de configuração. A compatibilidade depende das versões, fontes de dados, itens e permissões existentes no ambiente do comprador. Não há garantia de disponibilidade de atributos SMART em todos os discos/controladores.

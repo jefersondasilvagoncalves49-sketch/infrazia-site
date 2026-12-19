@@ -1,0 +1,484 @@
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: '00000000000040008000000000000001'
+      name: Templates/INFRAZIA
+  templates:
+    - uuid: '00000000000040008000000000000002'
+      template: 'INFRAZIA Linux Hardware'
+      name: 'INFRAZIA Linux Hardware'
+      description: |
+        Extensão complementar de hardware para hosts Linux.
+        Vincular junto ao template oficial "Linux by Zabbix agent active".
+        Não substitui nem duplica CPU, memória, filesystem, rede ou I/O.
+        Coleta read-only por UserParameter infrazia.hardware.
+        SMART é consultado por disco em item ativo dedicado, com timeout curto e independente do inventário geral;
+        validar duração antes de habilitar em produção.
+        Inclui trigger prototypes para falha SMART explícita, critical_warning NVMe e erros de mídia;
+        indisponibilidade, ausência de permissão e saúde unknown não são tratados como falha SMART.
+      groups:
+        - name: Templates/INFRAZIA
+      items:
+        - uuid: '00000000000040008000000000000003'
+          name: 'INFRAZIA: Hardware inventory raw JSON'
+          type: ZABBIX_ACTIVE
+          key: infrazia.hardware
+          delay: 15m
+          history: '0'
+          value_type: TEXT
+          description: |
+            JSON mestre do coletor INFRAZIA. Item de transporte sem histórico
+            para evitar duplicação; os itens dependentes guardam as seções.
+          tags:
+            - tag: component
+              value: hardware
+            - tag: scope
+              value: raw
+        - uuid: '00000000000040008000000000000004'
+          name: 'INFRAZIA: Sensors inventory JSON'
+          type: DEPENDENT
+          key: infrazia.hardware.sensors
+          history: 7d
+          value_type: TEXT
+          description: 'Sensores hwmon e thermal; estados ausentes ou sem permissão são preservados.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.sensors.sensors
+          master_item:
+            key: infrazia.hardware
+          tags:
+            - tag: component
+              value: temperature
+        - uuid: '00000000000040008000000000000005'
+          name: 'INFRAZIA: Storage inventory JSON'
+          type: DEPENDENT
+          key: infrazia.hardware.storage
+          history: 7d
+          value_type: TEXT
+          description: 'Inventário lsblk de discos e partições; não substitui métricas oficiais de filesystem ou I/O.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.storage
+          master_item:
+            key: infrazia.hardware
+          tags:
+            - tag: component
+              value: storage
+        - uuid: '00000000000040008000000000000006'
+          name: 'INFRAZIA: NVMe inventory JSON'
+          type: DEPENDENT
+          key: infrazia.hardware.nvme
+          history: 7d
+          value_type: TEXT
+          description: 'Estado e controladores NVMe quando disponíveis.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.nvme
+          master_item:
+            key: infrazia.hardware
+          tags:
+            - tag: component
+              value: nvme
+
+      discovery_rules:
+        - uuid: '00000000000040008000000000000007'
+          name: 'INFRAZIA: Discover temperature sensors'
+          type: DEPENDENT
+          key: infrazia.hardware.sensor.discovery
+          lifetime: 7d
+          description: 'Discovers only sensors exposed by hwmon/thermal. No synthetic zero values are created.'
+          # O item mestre já entrega diretamente o array $.sensors.
+          # Não aplicar $.sensors novamente sobre um array.
+          master_item:
+            key: infrazia.hardware.sensors
+          lld_macro_paths:
+            - lld_macro: '{#SOURCE}'
+              path: $.source
+            - lld_macro: '{#CHIP}'
+              path: $.chip
+            - lld_macro: '{#SENSOR}'
+              path: $.sensor
+            - lld_macro: '{#LABEL}'
+              path: $.label
+          item_prototypes:
+            - uuid: '00000000000040008000000000000008'
+              name: 'INFRAZIA: Temperature {#LABEL} ({#CHIP}/{#SENSOR})'
+              type: DEPENDENT
+              key: 'infrazia.hardware.sensor.temperature[{#SOURCE},{#SENSOR}]'
+              value_type: FLOAT
+              units: °C
+              history: 30d
+              trends: 365d
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var sensors = JSON.parse(value);
+                      var sensor = null;
+                      for (var i = 0; i < sensors.length; i++) {
+                        var entry = sensors[i];
+                        if (entry.sensor === "{#SENSOR}" && entry.source === "{#SOURCE}") {
+                          sensor = entry;
+                          break;
+                        }
+                      }
+                      if (!sensor || typeof sensor.temperature_c !== "number" || !isFinite(sensor.temperature_c)) {
+                        throw "Temperature is unavailable for discovered sensor";
+                      }
+                      return sensor.temperature_c;
+                  error_handler: DISCARD_VALUE
+                  error_handler_params: ''
+              master_item:
+                key: infrazia.hardware.sensors
+              tags:
+                - tag: component
+                  value: temperature
+                - tag: sensor
+                  value: '{#SENSOR}'
+            - uuid: '00000000000040008000000000000009'
+              name: 'INFRAZIA: Sensor status {#LABEL} ({#CHIP}/{#SENSOR})'
+              type: DEPENDENT
+              key: 'infrazia.hardware.sensor.status[{#SOURCE},{#SENSOR}]'
+              value_type: CHAR
+              history: 7d
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var sensors = JSON.parse(value);
+                      var sensor = null;
+                      for (var i = 0; i < sensors.length; i++) {
+                        var entry = sensors[i];
+                        if (entry.sensor === "{#SENSOR}" && entry.source === "{#SOURCE}") {
+                          sensor = entry;
+                          break;
+                        }
+                      }
+                      if (!sensor || typeof sensor.status !== "string") {
+                        throw "Status is unavailable for discovered sensor";
+                      }
+                      return sensor.status;
+              master_item:
+                key: infrazia.hardware.sensors
+              tags:
+                - tag: component
+                  value: temperature
+                - tag: sensor
+                  value: '{#SENSOR}'
+        - uuid: '0000000000004000800000000000000a'
+          name: 'INFRAZIA: Discover physical disks'
+          type: DEPENDENT
+          key: infrazia.hardware.disk.discovery
+          lifetime: 7d
+          description: 'Discovers physical block devices only; partitions remain in inventory JSON.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.disks
+          master_item:
+            key: infrazia.hardware.storage
+          lld_macro_paths:
+            - lld_macro: '{#KNAME}'
+              path: $.kname
+            - lld_macro: '{#MODEL}'
+              path: $.model
+            - lld_macro: '{#TRAN}'
+              path: $.tran
+            - lld_macro: '{#ROTA}'
+              path: $.rota
+          item_prototypes:
+            - uuid: '0000000000004000800000000000000b'
+              name: 'INFRAZIA: Disk inventory size {#KNAME} ({#MODEL})'
+              type: DEPENDENT
+              key: 'infrazia.hardware.disk.size[{#KNAME}]'
+              value_type: UNSIGNED
+              units: B
+              history: 30d
+              trends: '0'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.disks[?(@.kname=="{#KNAME}")].size.first()'
+              master_item:
+                key: infrazia.hardware.storage
+              tags:
+                - tag: component
+                  value: storage
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '0000000000004000800000000000000c'
+              name: 'INFRAZIA: Disk transport {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.hardware.disk.transport[{#KNAME}]'
+              value_type: CHAR
+              history: 7d
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.disks[?(@.kname=="{#KNAME}")].tran.first()'
+              master_item:
+                key: infrazia.hardware.storage
+              tags:
+                - tag: component
+                  value: storage
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '0000000000004000800000000000000d'
+              name: 'INFRAZIA: SMART raw JSON {#KNAME}'
+              type: ZABBIX_ACTIVE
+              key: 'infrazia.smart[{#KNAME}]'
+              delay: 1h
+              history: 7d
+              value_type: TEXT
+              description: 'Consulta SMART individual com timeout curto; não altera o disco.'
+              tags:
+                - tag: component
+                  value: smart
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '0000000000004000800000000000000e'
+              name: 'INFRAZIA: SMART health {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.smart.health[{#KNAME}]'
+              value_type: CHAR
+              history: 30d
+              master_item:
+                key: 'infrazia.smart[{#KNAME}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.health
+              tags:
+                - tag: component
+                  value: smart
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '0000000000004000800000000000000f'
+              name: 'INFRAZIA: SMART collection status {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.smart.status[{#KNAME}]'
+              value_type: CHAR
+              history: 7d
+              master_item:
+                key: 'infrazia.smart[{#KNAME}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.status
+              tags:
+                - tag: component
+                  value: smart
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '00000000000040008000000000000011'
+              name: 'INFRAZIA: SMART power-on hours {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.smart.power_on_hours[{#KNAME}]'
+              value_type: UNSIGNED
+              units: h
+              history: 30d
+              master_item:
+                key: 'infrazia.smart[{#KNAME}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.power_on_hours
+              tags:
+                - tag: component
+                  value: smart
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '00000000000040008000000000000021'
+              name: 'INFRAZIA: SMART temperature {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.smart.temperature[{#KNAME}]'
+              value_type: FLOAT
+              units: °C
+              history: 30d
+              trends: 365d
+              master_item:
+                key: 'infrazia.smart[{#KNAME}]'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var smart = JSON.parse(value);
+                      if (typeof smart.temperature_c !== "number" || !isFinite(smart.temperature_c)) {
+                        throw "SMART temperature is unavailable";
+                      }
+                      return smart.temperature_c;
+                  error_handler: DISCARD_VALUE
+                  error_handler_params: ''
+              tags:
+                - tag: component
+                  value: smart
+                - tag: disk
+                  value: '{#KNAME}'
+          trigger_prototypes:
+            - uuid: '00000000000040008000000000000016'
+              name: 'INFRAZIA: SMART health failure on {#KNAME}'
+              expression: 'last(/INFRAZIA Linux Hardware/infrazia.smart.health[{#KNAME}])="failed"'
+              priority: HIGH
+              description: 'Acionado somente quando smartctl informa explicitamente smart_status.passed=false. Estados unknown e permission_denied não geram falha.'
+              tags:
+                - tag: component
+                  value: smart
+                - tag: scope
+                  value: hardware
+
+        - uuid: '00000000000040008000000000000019'
+          name: 'INFRAZIA: Discover NVMe disks'
+          type: DEPENDENT
+          key: infrazia.hardware.nvme.disk.discovery
+          lifetime: 7d
+          description: 'Discovers NVMe namespaces only; SATA/SAS devices do not receive NVMe-only metrics.'
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#KNAME}'
+                value: '^nvme[0-9]+n[0-9]+$'
+                operator: MATCHES_REGEX
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.disks
+          master_item:
+            key: infrazia.hardware.storage
+          lld_macro_paths:
+            - lld_macro: '{#KNAME}'
+              path: $.kname
+          item_prototypes:
+            - uuid: '00000000000040008000000000000020'
+              name: 'INFRAZIA: NVMe SMART raw JSON {#KNAME}'
+              type: ZABBIX_ACTIVE
+              key: 'infrazia.nvme.smart.raw[{#KNAME}]'
+              delay: 1h
+              history: 7d
+              value_type: TEXT
+              tags:
+                - tag: component
+                  value: nvme
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '00000000000040008000000000000010'
+              name: 'INFRAZIA: SMART wear percentage {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.nvme.smart.wear[{#KNAME}]'
+              value_type: UNSIGNED
+              units: '%'
+              history: 30d
+              master_item:
+                key: 'infrazia.nvme.smart.raw[{#KNAME}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.wear_percent
+                  error_handler: DISCARD_VALUE
+                  error_handler_params: ''
+              tags:
+                - tag: component
+                  value: smart
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '00000000000040008000000000000012'
+              name: 'INFRAZIA: NVMe critical warning bits {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.nvme.smart.critical_warning[{#KNAME}]'
+              value_type: UNSIGNED
+              history: 30d
+              master_item:
+                key: 'infrazia.nvme.smart.raw[{#KNAME}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.critical_warning
+                  error_handler: DISCARD_VALUE
+                  error_handler_params: ''
+              tags:
+                - tag: component
+                  value: nvme
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '00000000000040008000000000000013'
+              name: 'INFRAZIA: NVMe media errors {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.nvme.smart.media_errors[{#KNAME}]'
+              value_type: UNSIGNED
+              history: 30d
+              master_item:
+                key: 'infrazia.nvme.smart.raw[{#KNAME}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.media_errors
+                  error_handler: DISCARD_VALUE
+                  error_handler_params: ''
+              tags:
+                - tag: component
+                  value: nvme
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '00000000000040008000000000000014'
+              name: 'INFRAZIA: NVMe unsafe shutdowns {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.nvme.smart.unsafe_shutdowns[{#KNAME}]'
+              value_type: UNSIGNED
+              history: 30d
+              master_item:
+                key: 'infrazia.nvme.smart.raw[{#KNAME}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.unsafe_shutdowns
+                  error_handler: DISCARD_VALUE
+                  error_handler_params: ''
+              tags:
+                - tag: component
+                  value: nvme
+                - tag: disk
+                  value: '{#KNAME}'
+            - uuid: '00000000000040008000000000000015'
+              name: 'INFRAZIA: NVMe temperature {#KNAME}'
+              type: DEPENDENT
+              key: 'infrazia.nvme.smart.temperature[{#KNAME}]'
+              value_type: FLOAT
+              units: °C
+              history: 30d
+              master_item:
+                key: 'infrazia.nvme.smart.raw[{#KNAME}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.temperature_c
+                  error_handler: DISCARD_VALUE
+                  error_handler_params: ''
+              tags:
+                - tag: component
+                  value: nvme
+                - tag: disk
+                  value: '{#KNAME}'
+          trigger_prototypes:
+            - uuid: '00000000000040008000000000000017'
+              name: 'INFRAZIA: NVMe critical warning on {#KNAME}'
+              expression: 'last(/INFRAZIA Linux Hardware/infrazia.nvme.smart.critical_warning[{#KNAME}])>0'
+              priority: HIGH
+              description: 'O campo critical_warning do log SMART NVMe contém um ou mais bits ativos. Consultar os detalhes do fabricante/controlador.'
+              tags:
+                - tag: component
+                  value: nvme
+                - tag: scope
+                  value: hardware
+            - uuid: '00000000000040008000000000000018'
+              name: 'INFRAZIA: NVMe media errors detected on {#KNAME}'
+              expression: 'last(/INFRAZIA Linux Hardware/infrazia.nvme.smart.media_errors[{#KNAME}])>0'
+              priority: WARNING
+              description: 'O contador cumulativo de erros de mídia NVMe é maior que zero. Avaliar tendência e logs do dispositivo.'
+              tags:
+                - tag: component
+                  value: nvme
+                - tag: scope
+                  value: hardware
+# Redeploy: aplicar os preprocessamentos JavaScript nos protótipos já existentes do host técnico.

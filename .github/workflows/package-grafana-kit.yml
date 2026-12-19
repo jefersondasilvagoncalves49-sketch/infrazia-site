@@ -1,0 +1,48 @@
+name: Empacotar Kit Grafana INFRAZIA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/grafana-infraestrutura-essencial]
+    paths:
+      - "products/grafana-infraestrutura-essencial/**"
+      - ".github/workflows/package-grafana-kit.yml"
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Validar exports e template
+        run: |
+          python -m pip install --disable-pip-version-check pyyaml
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import yaml
+          root=Path("products/grafana-infraestrutura-essencial")
+          for name in ("infrazia-linux-fleet.json","infrazia-linux-hardware.json"):
+              data=json.loads((root/"dashboards"/name).read_text(encoding="utf-8"))
+              assert data.get("uid") and data.get("panels"), f"Dashboard inválido: {name}"
+              print(f"OK dashboard: {name} | painéis={len(data['panels'])}")
+          template=yaml.safe_load((root/"zabbix/infrazia_linux_hardware.yaml").read_text(encoding="utf-8"))
+          assert template.get("zabbix_export",{}).get("templates"), "Template Zabbix sem templates"
+          for path in (root/"agent2").iterdir():
+              assert path.is_file() and path.stat().st_size > 0, f"Arquivo ausente/vazio: {path}"
+          print("OK template Zabbix e arquivos Agent 2")
+          PY
+      - name: Montar ZIP comercial e checksum
+        run: |
+          mkdir -p dist
+          zip -qr dist/INFRAZIA-Kit-Grafana-Infraestrutura-Essencial-v1.0.0.zip products/grafana-infraestrutura-essencial
+          sha256sum dist/*.zip > dist/SHA256SUMS.txt
+          ls -lh dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: INFRAZIA-Kit-Grafana-Infraestrutura-Essencial-v1.0.0
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30

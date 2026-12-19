@@ -2,7 +2,7 @@ name: Empacotar Kit Grafana INFRAZIA
 on:
   workflow_dispatch:
   push:
-    branches: [feat/grafana-infraestrutura-essencial]
+    branches: [main, feat/grafana-infraestrutura-essencial]
     paths:
       - "products/grafana-infraestrutura-essencial/**"
       - ".github/workflows/package-grafana-kit.yml"

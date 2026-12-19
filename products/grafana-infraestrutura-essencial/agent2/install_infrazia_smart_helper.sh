@@ -2,8 +2,7 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd -P)"
-SOURCE="$ROOT/scripts/linux/infrazia-smart-status"
+SOURCE="$SCRIPT_DIR/infrazia-smart-status"
 TARGET="/usr/local/sbin/infrazia-smart-status"
 SUDOERS="/etc/sudoers.d/infrazia-smart"
 

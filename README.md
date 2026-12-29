@@ -37,7 +37,7 @@ Se o número mudar, atualize os links `wa.me/5514996356322` em `index.html` e `s
 - Confirme que o WhatsApp está correto.
 - Adicione política de privacidade e aviso de cookies caso passe a usar analytics, pixels, formulários ou ferramentas de rastreamento.
 - Os produtos estão identificados como “em preparação”; não há checkout, pagamento ou área de cliente implementados nesta primeira versão.
-- O formulário de contato foi substituído por link direto ao WhatsApp para não coletar dados sem backend.
+- O formulário de suporte registra solicitações no Supabase por endpoint server-side e permite continuidade pelo WhatsApp.
 - A marca e o domínio ainda precisam de verificação/registro próprios. A publicação do site não reserva a marca nem o domínio.
 
 

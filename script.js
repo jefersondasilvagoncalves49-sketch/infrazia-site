@@ -91,6 +91,7 @@ if (year) year.textContent = new Date().getFullYear();
     }
 
     if (countLabel) countLabel.textContent = data.length + (data.length === 1 ? ' produto disponível' : ' produtos disponíveis');
+    if (container) container.classList.toggle('has-single-product', data.length === 1);
 
     // A página individual acompanha automaticamente a capa cadastrada no painel.
     if (detailCover) {

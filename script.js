@@ -81,7 +81,7 @@ if (year) year.textContent = new Date().getFullYear();
     if (error) throw error;
 
     if (!data || !data.length) {
-      if (container) container.innerHTML = '<div class="store-empty"><span class="product-status">INFRAZIA LAB</span><h3>Novas soluções estão a caminho.</h3><p>Estamos preparando novos recursos digitais. Fale com a nossa equipe para saber mais.</p><a class="button button-ghost" href="https://wa.me/5514996356322?text=Ol%C3%A1%21%20Quero%20saber%20sobre%20os%20pr%C3%B3ximos%20lan%C3%A7amentos%20da%20INFRAZIA.">Conversar com a INFRAZIA ↗</a></div>';
+      if (container) container.innerHTML = '<div class="store-empty"><span class="product-status">INFRAZIA</span><h3>Novas soluções estão a caminho.</h3><p>Estamos preparando novos recursos digitais. Fale com a nossa equipe para saber mais.</p><a class="button button-ghost" href="https://wa.me/5514996356322?text=Ol%C3%A1%21%20Quero%20saber%20sobre%20os%20pr%C3%B3ximos%20lan%C3%A7amentos%20da%20INFRAZIA.">Conversar com a INFRAZIA ↗</a></div>';
       if (countLabel) countLabel.textContent = 'Novidades em breve';
       if (detailCover) {
         const preview = detailCover.closest('.product-preview');

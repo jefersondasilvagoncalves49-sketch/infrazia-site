@@ -67,6 +67,15 @@
   el("support-body").addEventListener("click",e=>{const b=e.target.closest("[data-open-ticket]");if(b)openTicket(b.dataset.openTicket);});
   el("ticket-save").addEventListener("click",save);
   el("ticket-close").addEventListener("click",()=>el("ticket-dialog").close());
-  client.auth.onAuthStateChange(async(_event,session)=>{if(!session){nav.hidden=true;section.hidden=true;return;}try{nav.hidden=!(await adminSession());}catch{nav.hidden=true;}});
+  el("ticket-close-footer").addEventListener("click",()=>el("ticket-dialog").close());
+  client.auth.onAuthStateChange((_event,session)=>{
+    setTimeout(async()=>{
+      if(!session){nav.hidden=true;section.hidden=true;return;}
+      try{
+        const {data,error}=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+        nav.hidden=!!error || data?.role!=="admin";
+      }catch{nav.hidden=true;}
+    },0);
+  });
   adminSession().then(ok=>{nav.hidden=!ok;}).catch(()=>{nav.hidden=true;});
 })();

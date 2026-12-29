@@ -33,7 +33,6 @@
       phone.focus();
       return;
     }
-    const whatsappWindow = window.open("about:blank", "_blank");
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     button.textContent = 'Registrando solicitação...';
@@ -68,13 +67,15 @@
         '',
         'Aguardo avaliação do escopo e orçamento. Sei que o atendimento ocorre de segunda a sexta, após 17h30, mediante confirmação.'
       ];
-      status.textContent = 'Solicitação registrada com protocolo #' + result.ticket_number + '. Abrindo o WhatsApp para confirmar o contato.';
-      const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
-      if (whatsappWindow) whatsappWindow.location.href = url;
-      else status.textContent += " Se o WhatsApp não abrir, entre em contato pelo número informado no site.";
+      status.textContent = 'Solicitação registrada com protocolo #' + result.ticket_number + '. ';
+      const link = document.createElement('a');
+      link.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\\n'));
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Continuar pelo WhatsApp ↗';
+      status.appendChild(link);
       form.reset();
     } catch (error) {
-      if (whatsappWindow) whatsappWindow.close();
       status.textContent = error.message || 'Falha ao registrar. Tente novamente.';
     } finally {
       button.disabled = false;

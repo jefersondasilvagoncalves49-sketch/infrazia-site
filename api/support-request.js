@@ -5,6 +5,7 @@ module.exports = async function handler(req, res) {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return send(res, 503, {error:"Central de suporte temporariamente indisponível."});
   try {
     const body = req.body && typeof req.body === "object" ? req.body : {};
+    if (String(body.company || "").trim()) return send(res,400,{error:"Não foi possível validar a solicitação."});
     const name = String(body.name || "").trim().slice(0,120);
     const phone = String(body.phone || "").replace(/\D/g,"").slice(0,11);
     const service = String(body.service || "").trim().slice(0,80);

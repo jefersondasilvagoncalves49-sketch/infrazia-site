@@ -1432,3 +1432,92 @@ img, svg, video, canvas { max-width: 100%; }
   .solution-card { min-height: 0; }
   .solution-card h3, .solution-card p { min-height: 0; }
 }
+
+
+/* Serviços INFRAZIA — apresentação compacta */
+.services-compact { padding-top: 82px; padding-bottom: 82px; }
+.services-compact-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 48px;
+  margin-bottom: 30px;
+}
+.services-compact-heading h2 {
+  margin: 14px 0 0;
+  font-size: clamp(32px,4vw,48px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.services-compact-heading h2 span { color: #9bc9e7; }
+.services-compact-action { max-width: 350px; }
+.services-compact-action p {
+  margin: 0 0 16px;
+  color: #aeb8c4;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.services-compact-action .button { min-height: 44px; }
+.services-compact-list {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  border-top: 1px solid rgba(160,185,207,.22);
+  border-bottom: 1px solid rgba(160,185,207,.22);
+}
+.services-compact-list a {
+  display: grid;
+  grid-template-columns: 28px minmax(0,1fr) 14px;
+  align-items: center;
+  gap: 12px;
+  min-height: 104px;
+  padding: 18px 17px;
+  color: inherit;
+  text-decoration: none;
+  border-right: 1px solid rgba(160,185,207,.16);
+  transition: background .2s ease;
+}
+.services-compact-list a:first-child { border-left: 1px solid rgba(160,185,207,.16); }
+.services-compact-list a:hover { background: rgba(100,160,195,.08); }
+.services-compact-list .service-number {
+  align-self: start;
+  padding-top: 2px;
+  color: #80c9e4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.services-compact-list strong {
+  display: block;
+  margin-bottom: 7px;
+  color: #edf3f8;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.services-compact-list small {
+  display: block;
+  color: #9eabb8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.services-compact-list .service-arrow {
+  color: #91cde4;
+  font-size: 16px;
+}
+@media (max-width: 900px) {
+  .services-compact-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .services-compact-list a:nth-child(3) { border-left: 1px solid rgba(160,185,207,.16); }
+  .services-compact-list a:nth-child(1),.services-compact-list a:nth-child(2) { border-bottom: 1px solid rgba(160,185,207,.16); }
+}
+@media (max-width: 640px) {
+  .services-compact { padding-top: 58px; padding-bottom: 58px; }
+  .services-compact-heading { display: block; margin-bottom: 22px; }
+  .services-compact-action { max-width: none; margin-top: 18px; }
+  .services-compact-list { grid-template-columns: 1fr; }
+  .services-compact-list a,
+  .services-compact-list a:nth-child(3) {
+    min-height: 78px;
+    border-left: 1px solid rgba(160,185,207,.16);
+    border-bottom: 1px solid rgba(160,185,207,.16);
+  }
+  .services-compact-list a:last-child { border-bottom: 0; }
+}

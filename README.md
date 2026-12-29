@@ -43,7 +43,7 @@ Se o número mudar, atualize os links `wa.me/5514996356322` em `index.html` e `s
 
 ## Central de suporte remoto
 
-A página `/suporte` apresenta os serviços de suporte remoto INFRAZIA e um formulário que prepara uma mensagem no WhatsApp. O formulário não grava dados no site nem cria chamados em banco de dados.
+A página `/suporte` apresenta os serviços de suporte remoto INFRAZIA e um formulário que registra chamados no Supabase e oferece continuidade pelo WhatsApp.
 
 ### Serviços apresentados
 - Windows, instalação de programas e drivers.
@@ -55,7 +55,7 @@ A página `/suporte` apresenta os serviços de suporte remoto INFRAZIA e um form
 Atendimento agendado de segunda a sexta-feira, a partir das 17h30, sujeito à confirmação de disponibilidade. Não são oferecidos serviços para celulares, reparo físico ou roteadores genéricos.
 
 ### Privacidade e segurança
-Os dados digitados são enviados somente para a mensagem do WhatsApp após ação explícita do visitante. Não solicite nem envie senhas, tokens, códigos de autenticação ou dados bancários. O acesso remoto deve ser autorizado pelo cliente. Valores e escopo são confirmados antes do início.
+Os dados do formulário são registrados para atendimento, conforme a Política de Privacidade. Não solicite nem envie senhas, tokens, códigos de autenticação ou dados bancários. O acesso remoto deve ser autorizado pelo cliente. Valores e escopo são confirmados antes do início.
 
 
 ### Chamados de suporte e painel administrativo
@@ -64,4 +64,4 @@ A central de suporte agora registra solicitações na tabela `public.support_req
 
 Antes de ativar esta função em produção, aplique a migração `supabase/migrations/008_support_requests.sql` no SQL Editor do projeto Supabase. O endpoint usa as variáveis de servidor já adotadas pelo projeto (`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`); a chave privilegiada nunca deve ser publicada no navegador. A tabela não permite inserção anônima direta: novos registros são criados pelo endpoint server-side e leitura/edição ficam restritas a perfis com `role = 'admin'`.
 
-O formulário coleta nome, telefone, categoria, descrição e preferência de agenda para responder ao chamado. Atualize a política de privacidade antes da divulgação pública e defina um prazo de retenção/exclusão dos chamados.
+O formulário coleta nome, telefone, categoria, descrição e preferência de agenda para responder ao chamado. A Política de Privacidade está publicada em `/privacidade`; defina e cumpra um prazo operacional de retenção/exclusão dos chamados.

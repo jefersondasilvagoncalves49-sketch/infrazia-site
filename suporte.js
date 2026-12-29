@@ -69,7 +69,7 @@
       ];
       status.textContent = 'Solicitação registrada com protocolo #' + result.ticket_number + '. ';
       const link = document.createElement('a');
-      link.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\\n'));
+      link.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n');
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = 'Continuar pelo WhatsApp ↗';

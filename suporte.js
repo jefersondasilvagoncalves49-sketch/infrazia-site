@@ -65,7 +65,7 @@
         '*Dia preferido:* ' + String(data.get('weekday') || ''),
         '*Faixa de horário:* ' + String(data.get('time') || ''),
         '',
-        'Aguardo avaliação do escopo e orçamento. Sei que o atendimento ocorre de segunda a sexta, após 17h30, mediante confirmação.'
+        'Aguardo avaliação do escopo e orçamento. Sei que o atendimento ocorre de segunda a sexta após 17h30 e aos sábados das 7h às 17h, mediante confirmação.'
       ];
       status.textContent = 'Solicitação registrada com protocolo #' + result.ticket_number + '. ';
       const link = document.createElement('a');

@@ -1,3 +1,28 @@
+
+function setupImageLightbox(selector) {
+  const dialog = document.getElementById('image-lightbox');
+  const modalImage = document.getElementById('image-lightbox-image');
+  const caption = document.getElementById('image-lightbox-caption');
+  if (!dialog || !modalImage) return;
+  const close = () => { dialog.close(); modalImage.classList.remove('is-zoomed'); };
+  dialog.querySelector('.image-lightbox-close')?.addEventListener('click', close);
+  dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+  modalImage.addEventListener('click', () => modalImage.classList.toggle('is-zoomed'));
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest(selector);
+    if (!trigger) return;
+    const image = trigger.matches('img') ? trigger : trigger.querySelector('img');
+    if (!image || !image.src) return;
+    modalImage.src = image.currentSrc || image.src;
+    modalImage.alt = image.alt || 'Imagem do produto';
+    if (caption) caption.textContent = image.alt || 'Visualização do produto';
+    modalImage.classList.remove('is-zoomed');
+    dialog.showModal();
+  });
+}
+
+setupImageLightbox('.store-product-image-trigger');
+
 const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav');
 
@@ -91,7 +116,7 @@ if (year) year.textContent = new Date().getFullYear();
         ? client.storage.from('infrazia-covers').getPublicUrl(product.cover_path).data.publicUrl
         : '';
       const media = imageUrl
-        ? '<div class="store-product-media"><img class="store-product-image" src="' + escapeHtml(imageUrl) + '" alt="Capa de ' + escapeHtml(product.name) + '" loading="lazy" decoding="async"></div>'
+        ? '<div class="store-product-media"><button type="button" class="store-product-image-trigger" aria-label="Ampliar imagem de ' + escapeHtml(product.name) + '"><img class="store-product-image" src="' + escapeHtml(imageUrl) + '" alt="Capa de ' + escapeHtml(product.name) + '" loading="lazy" decoding="async"><span class="cover-expand-hint">Ampliar imagem ↗</span></button></div>'
         : '<div class="store-product-media store-product-placeholder"><span>INFRAZIA</span><b>LAB</b></div>';
       const description = product.short_description || product.description || 'Solução digital para profissionais de tecnologia.';
       const detailHref = '/produto?id=' + encodeURIComponent(product.id);

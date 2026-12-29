@@ -1,3 +1,23 @@
+(function setupProductImageLightbox(){
+  const dialog=document.getElementById("image-lightbox");
+  const modalImage=document.getElementById("image-lightbox-image");
+  const caption=document.getElementById("image-lightbox-caption");
+  const trigger=document.getElementById("product-cover-trigger");
+  if(dialog&&modalImage&&trigger){
+    const close=()=>{dialog.close();modalImage.classList.remove("is-zoomed");};
+    dialog.querySelector(".image-lightbox-close")?.addEventListener("click",close);
+    dialog.addEventListener("click",event=>{if(event.target===dialog)close();});
+    modalImage.addEventListener("click",()=>modalImage.classList.toggle("is-zoomed"));
+    trigger.addEventListener("click",()=>{
+      const image=document.getElementById("product-cover");
+      if(!image?.src)return;
+      modalImage.src=image.currentSrc||image.src;modalImage.alt=image.alt||"Imagem do produto";
+      if(caption)caption.textContent=image.alt||"Visualização do produto";
+      modalImage.classList.remove("is-zoomed");dialog.showModal();
+    });
+  }
+})();
+
 (async function(){
   const $=id=>document.getElementById(id);
   const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

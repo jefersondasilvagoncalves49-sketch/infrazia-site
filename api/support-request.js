@@ -12,9 +12,9 @@ module.exports = async function handler(req, res) {
     const problem = String(body.problem || "").trim().slice(0,3000);
     const weekday = String(body.weekday || "").trim().slice(0,40);
     const time = String(body.time || "").trim().slice(0,40);
-    const allowedServices = ["Windows e computadores","Impressoras e scanners","UniFi","Linux, Zabbix e Grafana"];
-    const allowedDays = ["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Qualquer dia útil"];
-    const allowedTimes = ["17h30–19h","19h–20h30","20h30–22h","Flexível"];
+    const allowedServices = ["Windows e computadores","Instalação de programas","Impressoras e scanners","UniFi","Linux, Zabbix e Grafana","Outro suporte de TI"];
+    const allowedDays = ["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Tenho flexibilidade de segunda a sexta"];
+    const allowedTimes = ["17h30–19h00","19h00–20h30","20h30–22h00","Flexível após 17h30"];
     if (name.length < 2 || phone.length < 10 || phone.length > 11 ||
         !allowedServices.includes(service) || problem.length < 10 ||
         !allowedDays.includes(weekday) || !allowedTimes.includes(time)) {

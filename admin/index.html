@@ -11,6 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/admin/config.js"></script>
   <script defer src="/admin/admin.js"></script>
+  <script defer src="/admin/support.js"></script>
 </head>
 <body>
   <main class="app-shell">
@@ -44,6 +45,7 @@
         <div class="side-label">GERENCIAMENTO</div>
         <button class="side-link active" type="button" data-section="analytics"><span>◫</span> Analytics</button>
         <button class="side-link" type="button" data-section="products"><span>▦</span> Produtos</button>
+        <button class="side-link" type="button" data-section="support" hidden><span>◷</span> Chamados</button>
         <div class="sidebar-bottom"><span class="secure-dot"></span> Conexão segura <button id="logout-button" class="logout-button" type="button">Sair da conta ↗</button></div>
       </aside>
 
@@ -75,6 +77,13 @@
             </div>
             <p class="analytics-privacy">Medição por sessão com localização aproximada (país, região e cidade) fornecida pela Vercel. A INFRAZIA não armazena IP, GPS, nome ou e-mail dos visitantes. VPNs e redes corporativas podem afetar a precisão.</p>
             <p id="analytics-message" class="message" role="status"></p>
+          </section>
+          <section id="support-section" class="admin-section" hidden>
+            <div class="welcome-row"><div><h2>Central de chamados</h2><p>Solicitações recebidas, orçamento e andamento dos atendimentos.</p></div><button id="support-refresh" class="quiet-button" type="button">↻ Atualizar</button></div>
+            <div class="stats-grid"><article class="stat-card"><span>CHAMADOS REGISTRADOS</span><strong id="support-count">—</strong><small>Até 200 solicitações mais recentes</small></article></div>
+            <section class="panel-card"><div class="panel-heading"><div><h3>Solicitações de suporte</h3><p>Abra um chamado para atualizar o status, orçamento e notas internas.</p></div><select id="support-filter" aria-label="Filtrar chamados"><option value="all">Todos os status</option><option value="new">Novos</option><option value="contacted">Em contato</option><option value="quoted">Orçamento enviado</option><option value="scheduled">Agendados</option><option value="in_progress">Em atendimento</option><option value="waiting_customer">Aguardando cliente</option><option value="completed">Concluídos</option><option value="cancelled">Cancelados</option></select></div>
+              <div class="table-wrap"><table><thead><tr><th>PROTOCOLO / DATA</th><th>CLIENTE</th><th>SERVIÇO</th><th>STATUS</th><th></th></tr></thead><tbody id="support-body"><tr><td colspan="5" class="empty-cell">Carregando chamados...</td></tr></tbody></table></div></section>
+            <p id="support-message" class="message" role="status"></p>
           </section>
           <section id="products-section" class="admin-section" hidden>
           <div class="welcome-row"><div><h2>Seus produtos</h2><p>Cadastre e organize os produtos digitais da loja.</p></div><button id="new-product-button" class="primary-button" type="button">＋ Novo produto</button></div>
@@ -111,6 +120,15 @@
       <div class="dialog-actions"><button id="cancel-product" class="quiet-button" type="button">Cancelar</button><button id="save-product" class="primary-button" type="submit">Salvar produto</button></div>
       <p id="form-message" class="message" role="status"></p>
     </form>
+  </dialog>
+  <dialog id="ticket-dialog" class="product-dialog">
+    <div class="product-form"><div class="dialog-head"><div><span class="eyebrow">CENTRAL DE SUPORTE</span><h2 id="ticket-title">Solicitação</h2></div><button id="ticket-close" class="icon-button" type="button" aria-label="Fechar">×</button></div>
+      <p><strong>Cliente:</strong> <span id="ticket-customer"></span></p><p><strong>Serviço:</strong> <span id="ticket-service"></span></p><p><strong>Preferência:</strong> <span id="ticket-preference"></span></p><div class="ticket-description"><strong>Descrição</strong><p id="ticket-problem"></p></div>
+      <label for="ticket-status">Status do chamado</label><select id="ticket-status"><option value="new">Novo</option><option value="contacted">Em contato</option><option value="quoted">Orçamento enviado</option><option value="scheduled">Agendado</option><option value="in_progress">Em atendimento</option><option value="waiting_customer">Aguardando cliente</option><option value="completed">Concluído</option><option value="cancelled">Cancelado</option></select>
+      <label for="ticket-quote">Orçamento (R$)</label><input id="ticket-quote" type="number" min="0" step="0.01" placeholder="Ex.: 80,00">
+      <label for="ticket-notes">Notas internas (somente administrador)</label><textarea id="ticket-notes" rows="4" maxlength="4000"></textarea>
+      <div class="dialog-actions"><button id="ticket-close-footer" class="quiet-button" type="button">Fechar</button><button id="ticket-save" class="primary-button" type="button">Salvar chamado</button></div>
+    </div>
   </dialog>
 </body>
 </html>

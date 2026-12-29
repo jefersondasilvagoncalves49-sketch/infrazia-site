@@ -308,3 +308,5 @@
     font-size: 24px !important;
   }
 }
+
+#support-filter{padding:9px 12px;border:1px solid var(--line);border-radius:5px;background:#0d1218;color:var(--text);font-size:11px}.ticket-description{margin:18px 0;padding:15px;border:1px solid var(--line);border-radius:7px;background:#10161d;color:#cbd4de;font-size:12px}.ticket-description p{white-space:pre-wrap;line-height:1.6;margin:8px 0 0}.product-form>p{color:#aebbc8;font-size:12px;line-height:1.5}.status-new{background:#3a3030;color:#f0b6a9}.status-contacted,.status-quoted{background:#29364a;color:#b9d3ff}.status-scheduled,.status-in_progress{background:#183b42;color:#9de2eb}.status-waiting_customer{background:#403821;color:#f0d49a}.status-completed{background:#18382f;color:#8fe0bb}.status-cancelled{background:#333;color:#aab3bc}#support-body button{padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:#202833;color:#cbd4de;font-size:10px}@media(max-width:760px){#support-filter{max-width:100%}}

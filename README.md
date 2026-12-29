@@ -39,3 +39,20 @@ Se o número mudar, atualize os links `wa.me/5514996356322` em `index.html` e `s
 - Os produtos estão identificados como “em preparação”; não há checkout, pagamento ou área de cliente implementados nesta primeira versão.
 - O formulário de contato foi substituído por link direto ao WhatsApp para não coletar dados sem backend.
 - A marca e o domínio ainda precisam de verificação/registro próprios. A publicação do site não reserva a marca nem o domínio.
+
+
+## Central de suporte remoto
+
+A página `/suporte` apresenta os serviços de suporte remoto INFRAZIA e um formulário que prepara uma mensagem no WhatsApp. O formulário não grava dados no site nem cria chamados em banco de dados.
+
+### Serviços apresentados
+- Windows, instalação de programas e drivers.
+- Impressoras e scanners.
+- Equipamentos e ambientes UniFi.
+- Linux, Zabbix e Grafana.
+
+### Janela de atendimento
+Atendimento agendado de segunda a sexta-feira, a partir das 17h30, sujeito à confirmação de disponibilidade. Não são oferecidos serviços para celulares, reparo físico ou roteadores genéricos.
+
+### Privacidade e segurança
+Os dados digitados são enviados somente para a mensagem do WhatsApp após ação explícita do visitante. Não solicite nem envie senhas, tokens, códigos de autenticação ou dados bancários. O acesso remoto deve ser autorizado pelo cliente. Valores e escopo são confirmados antes do início.

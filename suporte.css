@@ -2,3 +2,7 @@
 
 /* Campo-isca antispam: acessível somente a bots que preenchem todos os campos. */
 .form-trap{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;}
+
+/* Ícones vetoriais consistentes nas categorias de atendimento */
+.service-icon { display:grid; place-items:center; }
+.service-icon svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }

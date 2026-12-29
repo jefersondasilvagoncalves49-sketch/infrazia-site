@@ -1,3 +1,28 @@
+
+function setupImageLightbox(selector) {
+  const dialog = document.getElementById('image-lightbox');
+  const modalImage = document.getElementById('image-lightbox-image');
+  const caption = document.getElementById('image-lightbox-caption');
+  if (!dialog || !modalImage) return;
+  const close = () => { dialog.close(); modalImage.classList.remove('is-zoomed'); };
+  dialog.querySelector('.image-lightbox-close')?.addEventListener('click', close);
+  dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+  modalImage.addEventListener('click', () => modalImage.classList.toggle('is-zoomed'));
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest(selector);
+    if (!trigger) return;
+    const image = trigger.matches('img') ? trigger : trigger.querySelector('img');
+    if (!image || !image.src) return;
+    modalImage.src = image.currentSrc || image.src;
+    modalImage.alt = image.alt || 'Imagem do produto';
+    if (caption) caption.textContent = image.alt || 'Visualização do produto';
+    modalImage.classList.remove('is-zoomed');
+    dialog.showModal();
+  });
+}
+
+setupImageLightbox('.store-product-image-trigger');
+
 const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav');
 
@@ -56,7 +81,7 @@ if (year) year.textContent = new Date().getFullYear();
     if (error) throw error;
 
     if (!data || !data.length) {
-      if (container) container.innerHTML = '<div class="store-empty"><span class="product-status">INFRAZIA LAB</span><h3>Novas soluções estão a caminho.</h3><p>Estamos preparando novos recursos digitais. Fale com a nossa equipe para saber mais.</p><a class="button button-ghost" href="https://wa.me/5514996356322?text=Ol%C3%A1%21%20Quero%20saber%20sobre%20os%20pr%C3%B3ximos%20lan%C3%A7amentos%20da%20INFRAZIA.">Conversar com a INFRAZIA ↗</a></div>';
+      if (container) container.innerHTML = '<div class="store-empty"><span class="product-status">INFRAZIA</span><h3>Novas soluções estão a caminho.</h3><p>Estamos preparando novos recursos digitais. Fale com a nossa equipe para saber mais.</p><a class="button button-ghost" href="https://wa.me/5514996356322?text=Ol%C3%A1%21%20Quero%20saber%20sobre%20os%20pr%C3%B3ximos%20lan%C3%A7amentos%20da%20INFRAZIA.">Conversar com a INFRAZIA ↗</a></div>';
       if (countLabel) countLabel.textContent = 'Novidades em breve';
       if (detailCover) {
         const preview = detailCover.closest('.product-preview');
@@ -66,6 +91,7 @@ if (year) year.textContent = new Date().getFullYear();
     }
 
     if (countLabel) countLabel.textContent = data.length + (data.length === 1 ? ' produto disponível' : ' produtos disponíveis');
+    if (container) container.classList.toggle('has-single-product', data.length === 1);
 
     // A página individual acompanha automaticamente a capa cadastrada no painel.
     if (detailCover) {
@@ -91,7 +117,7 @@ if (year) year.textContent = new Date().getFullYear();
         ? client.storage.from('infrazia-covers').getPublicUrl(product.cover_path).data.publicUrl
         : '';
       const media = imageUrl
-        ? '<div class="store-product-media"><img class="store-product-image" src="' + escapeHtml(imageUrl) + '" alt="Capa de ' + escapeHtml(product.name) + '" loading="lazy" decoding="async"></div>'
+        ? '<div class="store-product-media"><button type="button" class="store-product-image-trigger" aria-label="Ampliar imagem de ' + escapeHtml(product.name) + '"><img class="store-product-image" src="' + escapeHtml(imageUrl) + '" alt="Capa de ' + escapeHtml(product.name) + '" loading="lazy" decoding="async"><span class="cover-expand-hint">Ampliar imagem ↗</span></button></div>'
         : '<div class="store-product-media store-product-placeholder"><span>INFRAZIA</span><b>LAB</b></div>';
       const description = product.short_description || product.description || 'Solução digital para profissionais de tecnologia.';
       const detailHref = '/produto?id=' + encodeURIComponent(product.id);

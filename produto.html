@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=20261229b">
   <style>
     .dynamic-product-cover{width:100%;max-height:520px;object-fit:contain;border-radius:5px;display:block}
     .dynamic-product-description{white-space:pre-wrap;color:var(--muted);font-size:14px;line-height:1.9;margin:20px 0}
@@ -31,11 +31,11 @@
     <nav class="nav product-nav" aria-label="Navegação principal"><a href="/#solucoes">Soluções</a><a href="/#produtos">Produtos</a><a href="/#sobre">Sobre</a><a href="https://wa.me/5514996356322" target="_blank" rel="noopener" class="nav-cta">Fale conosco <span>↗</span></a></nav>
   </header>
   <main id="conteudo" class="product-detail section-wrap">
-    <div class="product-breadcrumb"><a href="/">Início</a><span>/</span><a href="/#produtos">INFRAZIA LAB</a><span>/</span><span id="product-breadcrumb-name">Produto</span></div>
+    <div class="product-breadcrumb"><a href="/">Início</a><span>/</span><a href="/#produtos">Produtos</a><span>/</span><span id="product-breadcrumb-name">Produto</span></div>
     <div id="product-loading" class="dynamic-product-error">Carregando produto...</div>
     <section id="product-content" class="product-hero" hidden>
       <div class="product-detail-copy">
-        <div class="eyebrow"><span class="pulse"></span> INFRAZIA LAB / PRODUTO DIGITAL</div>
+        <div class="eyebrow"><span class="pulse"></span> INFRAZIA / PRODUTO DIGITAL</div>
         <span class="product-pill" id="product-category">PRODUTO DIGITAL</span>
         <h1 id="product-name">Produto</h1>
         <p class="dynamic-product-description" id="product-description"></p>
@@ -45,15 +45,16 @@
         <button class="button button-primary" id="product-buy" type="button">Comprar agora <span>↗</span></button>
         <p id="buy-message" class="dynamic-buy-note" role="status">Pagamento seguro via Pix ou cartão pela InfinitePay. Sem necessidade de criar conta na INFRAZIA.</p>
       </div>
-      <div class="product-preview" id="product-cover-wrap"><img id="product-cover" class="dynamic-product-cover" alt="Capa do produto"></div>
+      <div class="product-preview" id="product-cover-wrap"><button type="button" class="product-cover-trigger" id="product-cover-trigger" aria-label="Ampliar imagem do produto"><img id="product-cover" class="dynamic-product-cover" alt="Capa do produto"><span class="cover-expand-hint">Ampliar imagem ↗</span></button></div>
     </section>
     <section id="product-error" class="dynamic-product-error" hidden><h1>Produto não encontrado</h1><p>Este produto pode não estar mais disponível ou o link está incorreto.</p><a class="button button-primary" href="/#produtos">Voltar ao catálogo</a></section>
   </main>
   <footer class="footer"><div class="section-wrap footer-bottom"><span>© <span id="year"></span> INFRAZIA Technologies. Todos os direitos reservados.</span><a href="/">Voltar ao site principal ↗</a></div></footer>
+  <dialog class="image-lightbox" id="image-lightbox" aria-label="Visualização ampliada da imagem"><div class="image-lightbox-toolbar"><span id="image-lightbox-caption">Visualização do produto</span><button type="button" class="image-lightbox-close" aria-label="Fechar imagem">×</button></div><div class="image-lightbox-stage"><img id="image-lightbox-image" alt=""></div><p class="image-lightbox-hint">Clique na imagem para alternar o zoom · Esc para fechar</p></dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/admin/config.js"></script>
   <script src="/protection.js?v=20261208a"></script>
   <script src="/analytics.js?v=20261208a"></script>
-  <script src="/produto.js?v=20261208b"></script>
+  <script src="/produto.js?v=20261229b"></script>
 </body>
 </html>

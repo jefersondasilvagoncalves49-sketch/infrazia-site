@@ -1681,3 +1681,91 @@ img, svg, video, canvas { max-width: 100%; }
   .unifi-disc { width: 35px; height: 35px; }
   .unifi-disc img { width: 21px; height: 21px; }
 }
+
+
+/* Faixa compacta de tecnologias em carrossel contínuo */
+.tech-strip {
+  padding: 10px 0 !important;
+  border-block: 1px solid var(--line);
+  background: transparent !important;
+  overflow: hidden;
+}
+.tech-strip-viewport { width: 100%; overflow: hidden; }
+.tech-strip-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: tech-strip-marquee 32s linear infinite;
+  will-change: transform;
+}
+.tech-strip-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 34px;
+  padding-right: 34px;
+}
+.tech-strip .tech-item {
+  display: inline-flex !important;
+  flex: 0 0 auto;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px !important;
+  min-width: 0;
+  color: #aeb9c6;
+  font-size: 10px !important;
+  font-weight: 600;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.tech-strip .tech-item > img,
+.tech-strip .tech-item .support-mark {
+  display: block;
+  width: 21px !important;
+  height: 21px !important;
+  max-width: 21px !important;
+  max-height: 21px !important;
+  flex: 0 0 21px;
+  object-fit: contain;
+}
+.tech-strip .unifi-disc {
+  width: 25px !important;
+  height: 25px !important;
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(156,199,232,.42);
+  border-radius: 50%;
+}
+.tech-strip .unifi-disc img {
+  width: 15px !important;
+  height: 15px !important;
+  max-width: 15px !important;
+  max-height: 15px !important;
+}
+.tech-strip .support-mark {
+  fill: none;
+  stroke: #a9dced;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tech-strip:hover .tech-strip-track { animation-play-state: paused; }
+@keyframes tech-strip-marquee { to { transform: translateX(-50%); } }
+@media (max-width: 680px) {
+  .tech-strip { padding: 8px 0 !important; }
+  .tech-strip-group { gap: 24px; padding-right: 24px; }
+  .tech-strip .tech-item { font-size: 9px !important; gap: 6px !important; }
+  .tech-strip .tech-item > img,
+  .tech-strip .tech-item .support-mark {
+    width: 18px !important; height: 18px !important;
+    max-width: 18px !important; max-height: 18px !important;
+    flex-basis: 18px;
+  }
+  .tech-strip .unifi-disc { width: 22px !important; height: 22px !important; flex-basis: 22px; }
+  .tech-strip .unifi-disc img { width: 13px !important; height: 13px !important; max-width: 13px !important; max-height: 13px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tech-strip-track { animation: none; }
+}

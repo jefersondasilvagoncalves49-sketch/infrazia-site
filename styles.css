@@ -1613,3 +1613,71 @@ img, svg, video, canvas { max-width: 100%; }
   .services-compact-list a { grid-template-columns: 38px minmax(0,1fr) 14px; min-height: 88px; }
   .services-compact-list .service-icon { width: 34px; height: 34px; }
 }
+
+/* Faixa de tecnologias: logos transparentes no lugar do ticker genérico */
+.tech-strip {
+  width: 100%;
+  padding: 25px 26px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.tech-strip-inner {
+  width: min(100%, 1040px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.tech-item {
+  min-width: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #c5ced8;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .035em;
+}
+.tech-item > img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  background: transparent;
+}
+.unifi-disc {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(156,199,232,.42);
+  border-radius: 50%;
+  background: transparent;
+}
+.unifi-disc img { width: 23px; height: 23px; object-fit: contain; }
+.tech-item .support-mark {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: #a9dced;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 680px) {
+  .tech-strip { padding: 20px 16px; }
+  .tech-strip-inner {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    row-gap: 22px;
+    column-gap: 12px;
+  }
+  .tech-item { min-width: 0; font-size: 10px; }
+  .tech-item > img { width: 31px; height: 31px; }
+  .unifi-disc { width: 35px; height: 35px; }
+  .unifi-disc img { width: 21px; height: 21px; }
+}

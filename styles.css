@@ -1809,3 +1809,65 @@ img, svg, video, canvas { max-width: 100%; }
     max-height: 17px !important;
   }
 }
+
+
+/* Carrossel de tecnologias — escala refinada e marcas mais nítidas */
+.tech-strip .tech-strip-group { gap: 30px; padding-right: 30px; }
+.tech-strip .tech-item {
+  gap: 9px !important;
+  font-size: 11px !important;
+  letter-spacing: .025em;
+  color: #c4ced9;
+}
+.tech-strip .tech-item > .tech-logo {
+  width: 28px !important;
+  height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+  flex-basis: 28px;
+}
+.tech-strip .windows-logo { fill: #8CB4F5; }
+.tech-strip .zabbix-logo { fill: #DF4C4C; }
+.tech-strip .grafana-logo { fill: #F28C28; }
+.tech-strip .linux-logo { fill: #171c23; }
+.tech-strip .linux-logo .tux-body { fill: #171c23; stroke: #9da8b5; stroke-width: .55; }
+.tech-strip .linux-logo ellipse { fill: #f3f5f7; }
+.tech-strip .linux-logo circle { fill: #f3f5f7; }
+.tech-strip .linux-logo path:not(.tux-body) { fill: #f2a900; }
+.tech-strip .unifi-logo { color: #9CC7E8; fill: currentColor; }
+.tech-strip .unifi-disc {
+  width: 30px !important;
+  height: 30px !important;
+  flex-basis: 30px;
+}
+.tech-strip .unifi-disc .unifi-logo {
+  width: 23px !important;
+  height: 23px !important;
+  max-width: 23px !important;
+  max-height: 23px !important;
+}
+.tech-strip .support-mark {
+  width: 27px !important;
+  height: 27px !important;
+  flex-basis: 27px;
+  stroke-width: 1.8;
+}
+@media (max-width: 680px) {
+  .tech-strip .tech-strip-group { gap: 27px; padding-right: 27px; }
+  .tech-strip .tech-item { font-size: 10px !important; gap: 8px !important; }
+  .tech-strip .tech-item > .tech-logo {
+    width: 25px !important;
+    height: 25px !important;
+    max-width: 25px !important;
+    max-height: 25px !important;
+    flex-basis: 25px;
+  }
+  .tech-strip .unifi-disc { width: 27px !important; height: 27px !important; flex-basis: 27px; }
+  .tech-strip .unifi-disc .unifi-logo {
+    width: 21px !important; height: 21px !important;
+    max-width: 21px !important; max-height: 21px !important;
+  }
+  .tech-strip .support-mark {
+    width: 24px !important; height: 24px !important; flex-basis: 24px;
+  }
+}

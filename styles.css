@@ -1908,3 +1908,16 @@ img, svg, video, canvas { max-width: 100%; }
     max-height: 25px !important;
   }
 }
+
+
+/* Tux: silhueta preta, barriga branca e detalhes amarelos — sem filtro monocromático */
+.tech-strip .linux-logo { fill: none !important; filter: none !important; }
+.tech-strip .linux-logo .tux-body {
+  fill: #171b22 !important;
+  stroke: #aebbc7 !important;
+  stroke-width: .65 !important;
+}
+.tech-strip .linux-logo .tux-belly { fill: #f4f6f8 !important; }
+.tech-strip .linux-logo .tux-eye { fill: #f4f6f8 !important; }
+.tech-strip .linux-logo .tux-beak,
+.tech-strip .linux-logo .tux-feet { fill: #f2a900 !important; }

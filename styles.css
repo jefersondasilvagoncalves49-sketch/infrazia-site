@@ -1769,3 +1769,43 @@ img, svg, video, canvas { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .tech-strip-track { animation: none; }
 }
+
+
+/* Logos SVG locais: sem dependência de CDN e sem ícones quebrados */
+.tech-strip .tech-item > .tech-logo {
+  display: block;
+  width: 23px !important;
+  height: 23px !important;
+  max-width: 23px !important;
+  max-height: 23px !important;
+  flex: 0 0 23px;
+  object-fit: contain;
+  background: transparent;
+}
+.tech-strip .windows-logo { fill: #8CB4F5; }
+.tech-strip .zabbix-logo { fill: #DF4C4C; }
+.tech-strip .grafana-logo { fill: #F28C28; }
+.tech-strip .linux-logo { fill: #D6C85A; }
+.tech-strip .unifi-logo { color: #9CC7E8; }
+.tech-strip .unifi-disc { border-color: rgba(156,199,232,.32); }
+.tech-strip .unifi-disc .unifi-logo {
+  width: 19px !important;
+  height: 19px !important;
+  max-width: 19px !important;
+  max-height: 19px !important;
+}
+@media (max-width: 680px) {
+  .tech-strip .tech-item > .tech-logo {
+    width: 21px !important;
+    height: 21px !important;
+    max-width: 21px !important;
+    max-height: 21px !important;
+    flex-basis: 21px;
+  }
+  .tech-strip .unifi-disc .unifi-logo {
+    width: 17px !important;
+    height: 17px !important;
+    max-width: 17px !important;
+    max-height: 17px !important;
+  }
+}

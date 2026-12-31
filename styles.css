@@ -1871,3 +1871,40 @@ img, svg, video, canvas { max-width: 100%; }
     width: 24px !important; height: 24px !important; flex-basis: 24px;
   }
 }
+
+
+/* Ajuste final: símbolos oficiais em SVG, com contraste e escala consistentes */
+.tech-strip .linux-logo {
+  fill: #d8e5ee !important;
+  stroke: none !important;
+  filter: drop-shadow(0 0 3px rgba(156,199,232,.12));
+}
+.tech-strip .unifi-disc {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.tech-strip .unifi-disc .unifi-logo {
+  fill: #9cc7e8 !important;
+  color: #9cc7e8 !important;
+  width: 26px !important;
+  height: 26px !important;
+  max-width: 26px !important;
+  max-height: 26px !important;
+}
+@media (max-width: 680px) {
+  .tech-strip .linux-logo {
+    width: 27px !important;
+    height: 27px !important;
+    max-width: 27px !important;
+    max-height: 27px !important;
+    flex-basis: 27px;
+  }
+  .tech-strip .unifi-disc .unifi-logo {
+    width: 25px !important;
+    height: 25px !important;
+    max-width: 25px !important;
+    max-height: 25px !important;
+  }
+}
